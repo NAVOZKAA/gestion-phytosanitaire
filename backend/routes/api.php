@@ -7,7 +7,9 @@ use App\Http\Controllers\Api\MaladieController;
 use App\Http\Controllers\Api\TraitementController;
 use App\Http\Controllers\Api\ApplicationTraitementController;
 use App\Http\Controllers\Api\AlerteController;
+use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\AuthController;
+
 Route::get('/dashboard', [DashboardController::class, 'index']);
 
 // Cultures
@@ -27,9 +29,12 @@ Route::apiResource('alertes', AlerteController::class);
 // Mark alert as read
 Route::patch('/alertes/{id}/read', [AlerteController::class, 'markAsRead']);
 
-
-// Public route
+// Public auth routes
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+
+// User management
+Route::apiResource('users', UserController::class);
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {

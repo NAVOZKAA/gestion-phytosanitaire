@@ -1,54 +1,48 @@
-import { useState, useEffect } from "react";
-import "../layouts/MainLayout.css";
+import React from 'react';
+import { IconLogo, IconShield } from './Icons';
 
 function Header() {
-    const [user, setUser] = useState(null);
+  const rawUser = localStorage.getItem('user');
+  const user = rawUser ? JSON.parse(rawUser) : null;
+  const userName = user?.name || 'Administrateur';
+  const userEmail = user?.email || 'admin@agriphyto.com';
+  const userRole = user?.role === 'admin' ? 'Administrateur' : 'Technicien';
 
-    useEffect(() => {
-        try {
-            const stored = localStorage.getItem("user");
-            if (stored) {
-                setUser(JSON.parse(stored));
-            }
-        } catch {
-            setUser(null);
-        }
-    }, []);
+  const todayStr = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }).format(new Date());
 
-    const today = new Date().toLocaleDateString("fr-FR", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    });
+  return (
+    <header className="main-header">
+      <div className="header-left">
+        <div className="system-status-indicator">
+          <span className="status-dot-pulse"></span>
+          <span className="status-text">Station Agro-Connectée : Active</span>
+        </div>
+        <span className="header-date-badge">
+          {todayStr.charAt(0).toUpperCase() + todayStr.slice(1)}
+        </span>
+      </div>
 
-    const capitalizedDate = today.charAt(0).toUpperCase() + today.slice(1);
-
-    return (
-        <header className="header">
-            <div className="header-left">
-                <span className="header-badge">🌱 Suivi des cultures</span>
-                <span className="header-date">{capitalizedDate}</span>
-            </div>
-
-            <div className="header-right">
-                <div className="header-status">
-                    <span className="status-dot"></span>
-                    <span className="status-text">Station connectée</span>
-                </div>
-
-                <div className="header-user">
-                    <div className="user-avatar">
-                        {user?.name ? user.name.charAt(0).toUpperCase() : "A"}
-                    </div>
-                    <div className="user-info">
-                        <span className="user-name">{user?.name || "Exploitant agricole"}</span>
-                        <span className="user-role">{user?.email || "Gestionnaire"}</span>
-                    </div>
-                </div>
-            </div>
-        </header>
-    );
+      <div className="header-right">
+        <div className="user-profile-widget">
+          <div className="user-avatar-initials">
+            {userName.charAt(0).toUpperCase()}
+          </div>
+          <div className="user-meta">
+            <span className="user-full-name">{userName}</span>
+            <span className="user-role-label">
+              <IconShield size={10} />
+              {userRole}
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
 }
 
 export default Header;

@@ -1,28 +1,27 @@
-import { useState, useEffect } from "react";
-import "./Traitements.css";
-import api from "../services/api";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { IconTraitement, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import './Traitements.css';
 
 function Traitements() {
   const [traitements, setTraitements] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
 
-  const [nom, setNom] = useState("");
-  const [description, setDescription] = useState("");
-  const [produit, setProduit] = useState("");
-  const [dosage, setDosage] = useState("");
+  const [nomCommercial, setNomCommercial] = useState('');
+  const [matiereActive, setMatiereActive] = useState('');
+  const [doseRecommandee, setDoseRecommandee] = useState('');
+  const [delaiAvantRecolte, setDelaiAvantRecolte] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [submittedSearch, setSubmittedSearch] = useState("");
 
   const fetchTraitements = async () => {
     try {
-      const response = await api.get("/traitements");
-      setTraitements(response.data);
-      setError("");
+      setLoading(true);
+      const res = await axios.get('http://localhost:8000/api/traitements');
+      setTraitements(res.data);
+      setError(null);
     } catch (err) {
-      setError("Impossible de charger les traitements.");
-      console.error(err);
+      setError('Erreur lors du chargement des traitements');
     } finally {
       setLoading(false);
     }
@@ -34,327 +33,211 @@ function Traitements() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!nom.trim() || !description.trim() || !produit.trim() || !dosage.trim()) {
-      alert("Veuillez remplir tous les champs");
-      return;
-    }
-
-    const data = {
-      nom,
-      description,
-      produit,
-      dosage
-    };
-
     try {
-      if (editingId === null) {
-        await api.post("/traitements", data);
+      if (editingId) {
+        await axios.put(`http://localhost:8000/api/traitements/${editingId}`, {
+          nom_commercial: nomCommercial,
+          matiere_active: matiereActive,
+          dose_recommandee: doseRecommandee,
+          delai_avant_recolte: delaiAvantRecolte
+        });
       } else {
-        await api.put(`/traitements/${editingId}`, data);
+        await axios.post('http://localhost:8000/api/traitements', {
+          nom_commercial: nomCommercial,
+          matiere_active: matiereActive,
+          dose_recommandee: doseRecommandee,
+          delai_avant_recolte: delaiAvantRecolte
+        });
       }
 
-      handleCancelEdit();
-      await fetchTraitements();
+      setNomCommercial('');
+      setMatiereActive('');
+      setDoseRecommandee('');
+      setDelaiAvantRecolte('');
+      setEditingId(null);
+      fetchTraitements();
     } catch (err) {
-      console.error(err);
-      alert("Erreur lors de l'enregistrement du traitement.");
+      setError("Erreur lors de l'enregistrement du traitement");
     }
   };
 
-  function handleEdit(id) {
-    const traitement = traitements.find((traitement) => traitement.id === id);
+  const handleEdit = (traitement) => {
+    setNomCommercial(traitement.nom_commercial);
+    setMatiereActive(traitement.matiere_active);
+    setDoseRecommandee(traitement.dose_recommandee);
+    setDelaiAvantRecolte(traitement.delai_avant_recolte);
+    setEditingId(traitement.id);
+  };
 
-    setNom(traitement.nom);
-    setDescription(traitement.description);
-    setProduit(traitement.produit);
-    setDosage(traitement.dosage);
-    setEditingId(id);
-  }
-
-  function handleCancelEdit() {
+  const handleCancel = () => {
+    setNomCommercial('');
+    setMatiereActive('');
+    setDoseRecommandee('');
+    setDelaiAvantRecolte('');
     setEditingId(null);
-    setNom("");
-    setDescription("");
-    setProduit("");
-    setDosage("");
-  }
+  };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Voulez-vous vraiment supprimer ce traitement ?")) {
-      try {
-        await api.delete(`/traitements/${id}`);
-        await fetchTraitements();
-      } catch (err) {
-        console.error(err);
-        alert("Erreur lors de la suppression.");
-      }
+    if (!window.confirm('Voulez-vous vraiment supprimer ce traitement ?')) return;
+    try {
+      await axios.delete(`http://localhost:8000/api/traitements/${id}`);
+      fetchTraitements();
+    } catch (err) {
+      setError('Erreur lors de la suppression du traitement');
     }
   };
-
-  function handleSearch() {
-    setSubmittedSearch(searchTerm.trim());
-  }
-
-  const filteredTraitements = traitements.filter((traitement) =>
-    traitement.nom.toLowerCase().includes(submittedSearch.toLowerCase())
-  );
 
   if (loading) {
     return (
       <div className="page-loading">
-        <div className="loading-spinner"></div>
-        <p>Chargement des traitements...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="page-error" role="alert">
-        <span>⚠️</span> {error}
+        <div className="spinner"></div>
+        <p>Chargement des produits phytosanitaires...</p>
       </div>
     );
   }
 
   return (
-    <div className="traitements-page">
-      <div className="traitements-header">
-        <div>
-          <h1 className="traitements-title">Gestion des traitements</h1>
-          <p className="traitements-subtitle">
-            Protocoles et posologies des traitements phytosanitaires
-          </p>
-        </div>
+    <div className="traitements-container">
+      <h2>Traitements Phytosanitaires</h2>
+
+      {error && <div className="error-message">{error}</div>}
+
+      <div className="traitement-form-card">
+        <h3>
+          <IconPlus size={16} />
+          Enregistrer un nouveau produit
+        </h3>
+        <form onSubmit={handleSubmit} className="traitement-form">
+          <input
+            type="text"
+            placeholder="Nom commercial du produit"
+            value={nomCommercial}
+            onChange={(e) => setNomCommercial(e.target.value)}
+            required
+          />
+          <input
+            type="text"
+            placeholder="Matière active"
+            value={matiereActive}
+            onChange={(e) => setMatiereActive(e.target.value)}
+            required
+          />
+          <input
+            type="text"
+            placeholder="Dose recommandée (ex: 2.5 L/ha)"
+            value={doseRecommandee}
+            onChange={(e) => setDoseRecommandee(e.target.value)}
+            required
+          />
+          <input
+            type="number"
+            placeholder="Délai avant récolte (DAR en jours)"
+            value={delaiAvantRecolte}
+            onChange={(e) => setDelaiAvantRecolte(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn-submit">
+            <IconCheck size={16} />
+            Enregistrer
+          </button>
+        </form>
       </div>
 
-      <div className="traitements-content">
-        <div className="traitements-card">
-          <div className="card-header">
-            <h2>Liste des traitements</h2>
-            <span className="card-caption">
-              Aperçu des protocoles, produits phytosanitaires et dosages
-            </span>
-          </div>
-
-          <div className="search-container">
-            <div className="traitements-search-bar">
-              <input
-                type="text"
-                placeholder="Rechercher un traitement par nom..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <button
-                type="button"
-                className="btn-search"
-                onClick={handleSearch}
-              >
-                Rechercher
-              </button>
-            </div>
-          </div>
-
-          <div className="table-responsive">
-            <table className="traitements-table">
-              <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Description</th>
-                  <th>Produit</th>
-                  <th>Dosage</th>
-                  <th className="th-actions">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {filteredTraitements.length === 0 ? (
-                  <tr>
-                    <td colSpan="5" className="empty-state">
-                      Aucun traitement trouvé.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredTraitements.map((traitement) => (
-                    <tr
-                      key={traitement.id}
-                      className={editingId === traitement.id ? "row-editing" : ""}
-                    >
-                      <td className="cell-traitement-nom">
-                        <span className="traitement-indicator"></span>
-                        {traitement.nom}
-                      </td>
-                      <td className="cell-description">{traitement.description}</td>
-                      <td>
-                        <span className="badge-produit">{traitement.produit}</span>
-                      </td>
-                      <td>
-                        <span className="badge-dosage">{traitement.dosage}</span>
-                      </td>
-                      <td className="cell-actions">
-                        <button
-                          type="button"
-                          className="edit-button"
-                          onClick={() => handleEdit(traitement.id)}
-                        >
-                          Modifier
-                        </button>
-                        <button
-                          type="button"
-                          className="delete-button"
-                          onClick={() => handleDelete(traitement.id)}
-                        >
-                          Supprimer
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {editingId === null && (
-          <div className="traitements-form-card">
-            <div className="card-header">
-              <h2>Ajouter un traitement</h2>
-              <span className="card-caption">
-                Renseignez le protocole et dosage
-              </span>
-            </div>
-
-            <form className="traitements-form" onSubmit={handleSubmit}>
-              <div className="form-groupe">
-                <label htmlFor="nom">Nom du traitement</label>
-                <input
-                  id="nom"
-                  type="text"
-                  placeholder="Ex: Traitement antifongique..."
-                  value={nom}
-                  onChange={(e) => setNom(e.target.value)}
-                />
-              </div>
-
-              <div className="form-groupe">
-                <label htmlFor="description">Description</label>
-                <input
-                  id="description"
-                  type="text"
-                  placeholder="Ex: Contre les maladies foliaires..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </div>
-
-              <div className="form-groupe">
-                <label htmlFor="produit">Produit phytosanitaire</label>
-                <input
-                  id="produit"
-                  type="text"
-                  placeholder="Ex: Bouillie bordelaise..."
-                  value={produit}
-                  onChange={(e) => setProduit(e.target.value)}
-                />
-              </div>
-
-              <div className="form-groupe">
-                <label htmlFor="dosage">Dosage recommandé</label>
-                <input
-                  id="dosage"
-                  type="text"
-                  placeholder="Ex: 2 g/L, 100 ml/ha..."
-                  value={dosage}
-                  onChange={(e) => setDosage(e.target.value)}
-                />
-              </div>
-
-              <div className="form-actions">
-                <button type="submit" className="btn-submit">
-                  Ajouter
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
+      <div className="table-responsive">
+        <table className="traitements-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom commercial</th>
+              <th>Matière active</th>
+              <th>Dose recommandée</th>
+              <th>DAR (jours)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {traitements.map((t) => (
+              <tr key={t.id}>
+                <td>{t.id}</td>
+                <td><strong>{t.nom_commercial}</strong></td>
+                <td>{t.matiere_active}</td>
+                <td>{t.dose_recommandee}</td>
+                <td><span className="dar-badge">{t.delai_avant_recolte} jours</span></td>
+                <td className="actions-cell">
+                  <button onClick={() => handleEdit(t)} className="btn-edit">
+                    <IconEdit size={14} />
+                    Modifier
+                  </button>
+                  <button onClick={() => handleDelete(t.id)} className="btn-delete">
+                    <IconTrash size={14} />
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {editingId !== null && (
-        <div className="modal-overlay" onClick={handleCancelEdit}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay">
+          <div className="modal-card">
             <div className="modal-header">
-              <div className="modal-header-text">
-                <h2>💊 Modifier le traitement</h2>
-                <span>Ajustez les paramètres du protocole</span>
-              </div>
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={handleCancelEdit}
-                title="Fermer"
-              >
-                ✕
+              <h3>
+                <IconEdit size={18} />
+                Modifier le Traitement #{editingId}
+              </h3>
+              <button type="button" className="modal-close-btn" onClick={handleCancel}>
+                <IconClose size={16} />
               </button>
             </div>
-
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
-                <div className="form-groupe">
-                  <label htmlFor="modal-traitement-nom">Nom du traitement</label>
+                <div className="form-group">
+                  <label>Nom commercial du produit</label>
                   <input
-                    id="modal-traitement-nom"
                     type="text"
-                    placeholder="Ex: Traitement antifongique..."
-                    value={nom}
-                    onChange={(e) => setNom(e.target.value)}
+                    value={nomCommercial}
+                    onChange={(e) => setNomCommercial(e.target.value)}
+                    required
                   />
                 </div>
-
-                <div className="form-groupe">
-                  <label htmlFor="modal-traitement-desc">Description</label>
+                <div className="form-group">
+                  <label>Matière active</label>
                   <input
-                    id="modal-traitement-desc"
                     type="text"
-                    placeholder="Ex: Contre les maladies foliaires..."
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    value={matiereActive}
+                    onChange={(e) => setMatiereActive(e.target.value)}
+                    required
                   />
                 </div>
-
-                <div className="form-groupe">
-                  <label htmlFor="modal-traitement-prod">Produit phytosanitaire</label>
+                <div className="form-group">
+                  <label>Dose recommandée</label>
                   <input
-                    id="modal-traitement-prod"
                     type="text"
-                    placeholder="Ex: Bouillie bordelaise..."
-                    value={produit}
-                    onChange={(e) => setProduit(e.target.value)}
+                    value={doseRecommandee}
+                    onChange={(e) => setDoseRecommandee(e.target.value)}
+                    required
                   />
                 </div>
-
-                <div className="form-groupe">
-                  <label htmlFor="modal-traitement-dose">Dosage recommandé</label>
+                <div className="form-group">
+                  <label>Délai avant récolte (DAR en jours)</label>
                   <input
-                    id="modal-traitement-dose"
-                    type="text"
-                    placeholder="Ex: 2 g/L, 100 ml/ha..."
-                    value={dosage}
-                    onChange={(e) => setDosage(e.target.value)}
+                    type="number"
+                    value={delaiAvantRecolte}
+                    onChange={(e) => setDelaiAvantRecolte(e.target.value)}
+                    required
                   />
                 </div>
-
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn-cancel"
-                    onClick={handleCancelEdit}
-                  >
-                    Annuler
-                  </button>
-                  <button type="submit" className="btn-submit">
-                    Enregistrer les modifications
-                  </button>
-                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn-cancel" onClick={handleCancel}>
+                  Annuler
+                </button>
+                <button type="submit" className="btn-submit">
+                  <IconCheck size={16} />
+                  Mettre à jour
+                </button>
               </div>
             </form>
           </div>

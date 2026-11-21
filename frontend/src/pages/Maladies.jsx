@@ -1,27 +1,26 @@
-import "./Maladies.css";
-import { useState, useEffect } from "react";
-import api from "../services/api";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { IconMaladie, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import './Maladies.css';
 
 function Maladies() {
   const [maladies, setMaladies] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
 
-  const [nom, setNom] = useState("");
-  const [description, setDescription] = useState("");
-  const [symptomes, setSymptomes] = useState("");
+  const [nom, setNom] = useState('');
+  const [description, setDescription] = useState('');
+  const [symptomes, setSymptomes] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [submittedSearch, setSubmittedSearch] = useState("");
 
   const fetchMaladies = async () => {
     try {
-      const response = await api.get("/maladies");
-      setMaladies(response.data);
-      setError("");
+      setLoading(true);
+      const res = await axios.get('http://localhost:8000/api/maladies');
+      setMaladies(res.data);
+      setError(null);
     } catch (err) {
-      setError("Impossible de charger les maladies.");
-      console.error(err);
+      setError('Erreur lors du chargement des maladies');
     } finally {
       setLoading(false);
     }
@@ -33,296 +32,186 @@ function Maladies() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!nom.trim() || !description.trim() || !symptomes.trim()) {
-      alert("Veuillez remplir tous les champs");
-      return;
-    }
-
-    const data = {
-      nom,
-      description,
-      symptomes
-    };
-
     try {
-      if (editingId === null) {
-        await api.post("/maladies", data);
+      if (editingId) {
+        await axios.put(`http://localhost:8000/api/maladies/${editingId}`, {
+          nom,
+          description,
+          symptomes
+        });
       } else {
-        await api.put(`/maladies/${editingId}`, data);
+        await axios.post('http://localhost:8000/api/maladies', {
+          nom,
+          description,
+          symptomes
+        });
       }
 
-      setNom("");
-      setDescription("");
-      setSymptomes("");
+      setNom('');
+      setDescription('');
+      setSymptomes('');
       setEditingId(null);
-
-      await fetchMaladies();
+      fetchMaladies();
     } catch (err) {
-      console.error(err);
-      alert("Erreur lors de l'enregistrement de la maladie.");
+      setError("Erreur lors de l'enregistrement de la maladie");
     }
   };
 
-  function handleEdit(id) {
-    const maladie = maladies.find((maladie) => maladie.id === id);
+  const handleEdit = (maladie) => {
     setNom(maladie.nom);
-    setDescription(maladie.description);
-    setSymptomes(maladie.symptomes);
-    setEditingId(id);
-  }
+    setDescription(maladie.description || '');
+    setSymptomes(maladie.symptomes || '');
+    setEditingId(maladie.id);
+  };
 
-  function handleCancelEdit() {
+  const handleCancel = () => {
+    setNom('');
+    setDescription('');
+    setSymptomes('');
     setEditingId(null);
-    setNom("");
-    setDescription("");
-    setSymptomes("");
-  }
+  };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Voulez-vous vraiment supprimer cette maladie ?")) {
-      try {
-        await api.delete(`/maladies/${id}`);
-        await fetchMaladies();
-      } catch (err) {
-        console.error(err);
-        alert("Erreur lors de la suppression.");
-      }
+    if (!window.confirm('Voulez-vous vraiment supprimer cette maladie ?')) return;
+    try {
+      await axios.delete(`http://localhost:8000/api/maladies/${id}`);
+      fetchMaladies();
+    } catch (err) {
+      setError('Erreur lors de la suppression de la maladie');
     }
   };
-
-  const filtredMaladie = maladies.filter((maladie) =>
-    maladie.nom.toLowerCase().includes(submittedSearch.toLowerCase())
-  );
-
-  function handlesearch() {
-    return setSubmittedSearch(searchTerm.trim());
-  }
 
   if (loading) {
     return (
       <div className="page-loading">
-        <div className="loading-spinner"></div>
-        <p>Chargement des maladies...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="page-error" role="alert">
-        <span>⚠️</span> {error}
+        <div className="spinner"></div>
+        <p>Chargement du répertoire des pathologies...</p>
       </div>
     );
   }
 
   return (
-    <div className="maladies-page">
-      <div className="maladies-header">
-        <div>
-          <h1 className="maladies-title">Gestion des maladies</h1>
-          <p className="maladies-subtitle">
-            Recensement et diagnostic des affections phytosanitaires
-          </p>
-        </div>
+    <div className="maladies-container">
+      <h2>Maladies & Ravageurs</h2>
+
+      {error && <div className="error-message">{error}</div>}
+
+      <div className="maladie-form-card">
+        <h3>
+          <IconPlus size={16} />
+          Ajouter une nouvelle maladie ou ravageur
+        </h3>
+        <form onSubmit={handleSubmit} className="maladie-form">
+          <input
+            type="text"
+            placeholder="Nom de la maladie"
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            required
+          />
+          <input
+            type="text"
+            placeholder="Description pathologique"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Symptômes observés"
+            value={symptomes}
+            onChange={(e) => setSymptomes(e.target.value)}
+          />
+          <button type="submit" className="btn-submit">
+            <IconCheck size={16} />
+            Enregistrer
+          </button>
+        </form>
       </div>
 
-      <div className="maladies-content">
-        <div className="maladies-card">
-          <div className="card-header">
-            <h2>Liste des maladies recensées</h2>
-            <span className="card-caption">
-              Identification des symptômes et descriptions pathologiques
-            </span>
-          </div>
-
-          <div className="search-container">
-            <div className="maladies-search-bar">
-              <input
-                type="text"
-                placeholder="Rechercher une maladie par nom..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <button className="btn-search" onClick={handlesearch}>
-                Rechercher
-              </button>
-            </div>
-          </div>
-
-          <div className="table-responsive">
-            <table className="maladies-table">
-              <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Description</th>
-                  <th>Symptômes</th>
-                  <th className="th-actions">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtredMaladie.length === 0 ? (
-                  <tr>
-                    <td colSpan="4" className="empty-state">
-                      Aucune maladie trouvée.
-                    </td>
-                  </tr>
-                ) : (
-                  filtredMaladie.map((maladie) => (
-                    <tr
-                      key={maladie.id}
-                      className={editingId === maladie.id ? "row-editing" : ""}
-                    >
-                      <td className="cell-maladie-nom">
-                        <span className="maladie-indicator"></span>
-                        {maladie.nom}
-                      </td>
-                      <td className="cell-description">{maladie.description}</td>
-                      <td>
-                        <span className="badge-symptome">{maladie.symptomes}</span>
-                      </td>
-                      <td className="cell-actions">
-                        <button
-                          type="button"
-                          className="edit-button"
-                          onClick={() => handleEdit(maladie.id)}
-                        >
-                          Modifier
-                        </button>
-                        <button
-                          type="button"
-                          className="delete-button"
-                          onClick={() => handleDelete(maladie.id)}
-                        >
-                          Supprimer
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {editingId === null && (
-          <div className="maladies-form-card">
-            <div className="card-header">
-              <h2>Ajouter une maladie</h2>
-              <span className="card-caption">
-                Renseignez les détails pathologiques
-              </span>
-            </div>
-
-            <form className="maladies-form" onSubmit={handleSubmit}>
-              <div className="form-groupe">
-                <label htmlFor="nom">Nom de la maladie</label>
-                <input
-                  id="nom"
-                  type="text"
-                  placeholder="Ex: Mildiou, Oïdium..."
-                  value={nom}
-                  onChange={(e) => setNom(e.target.value)}
-                />
-              </div>
-
-              <div className="form-groupe">
-                <label htmlFor="description">Description de la maladie</label>
-                <input
-                  id="description"
-                  type="text"
-                  placeholder="Ex: Maladie fongique..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </div>
-
-              <div className="form-groupe">
-                <label htmlFor="symptomes">Symptômes</label>
-                <input
-                  id="symptomes"
-                  type="text"
-                  placeholder="Ex: Taches brunes, poudre blanche..."
-                  value={symptomes}
-                  onChange={(e) => setSymptomes(e.target.value)}
-                />
-              </div>
-
-              <div className="form-actions">
-                <button type="submit" className="btn-submit">
-                  Ajouter
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
+      <div className="table-responsive">
+        <table className="maladies-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom</th>
+              <th>Description</th>
+              <th>Symptômes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {maladies.map((m) => (
+              <tr key={m.id}>
+                <td>{m.id}</td>
+                <td><strong>{m.nom}</strong></td>
+                <td>{m.description || '-'}</td>
+                <td>{m.symptomes || '-'}</td>
+                <td className="actions-cell">
+                  <button onClick={() => handleEdit(m)} className="btn-edit">
+                    <IconEdit size={14} />
+                    Modifier
+                  </button>
+                  <button onClick={() => handleDelete(m.id)} className="btn-delete">
+                    <IconTrash size={14} />
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {editingId !== null && (
-        <div className="modal-overlay" onClick={handleCancelEdit}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay">
+          <div className="modal-card">
             <div className="modal-header">
-              <div className="modal-header-text">
-                <h2>🦠 Modifier la maladie</h2>
-                <span>Mettez à jour les caractéristiques pathologiques</span>
-              </div>
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={handleCancelEdit}
-                title="Fermer"
-              >
-                ✕
+              <h3>
+                <IconEdit size={18} />
+                Modifier la Maladie #{editingId}
+              </h3>
+              <button type="button" className="modal-close-btn" onClick={handleCancel}>
+                <IconClose size={16} />
               </button>
             </div>
-
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
-                <div className="form-groupe">
-                  <label htmlFor="modal-maladie-nom">Nom de la maladie</label>
+                <div className="form-group">
+                  <label>Nom de la pathologie</label>
                   <input
-                    id="modal-maladie-nom"
                     type="text"
-                    placeholder="Ex: Mildiou, Oïdium..."
                     value={nom}
                     onChange={(e) => setNom(e.target.value)}
+                    required
                   />
                 </div>
-
-                <div className="form-groupe">
-                  <label htmlFor="modal-maladie-desc">Description de la maladie</label>
-                  <input
-                    id="modal-maladie-desc"
-                    type="text"
-                    placeholder="Ex: Maladie fongique..."
+                <div className="form-group">
+                  <label>Description pathologique</label>
+                  <textarea
+                    rows="3"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                  />
+                    placeholder="Détails du champignon, virus ou insecte..."
+                  ></textarea>
                 </div>
-
-                <div className="form-groupe">
-                  <label htmlFor="modal-maladie-symp">Symptômes</label>
-                  <input
-                    id="modal-maladie-symp"
-                    type="text"
-                    placeholder="Ex: Taches brunes, poudre blanche..."
+                <div className="form-group">
+                  <label>Symptômes observés sur le végétal</label>
+                  <textarea
+                    rows="3"
                     value={symptomes}
                     onChange={(e) => setSymptomes(e.target.value)}
-                  />
+                    placeholder="Taches foliaires, nécroses, flétrissement..."
+                  ></textarea>
                 </div>
-
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn-cancel"
-                    onClick={handleCancelEdit}
-                  >
-                    Annuler
-                  </button>
-                  <button type="submit" className="btn-submit">
-                    Enregistrer les modifications
-                  </button>
-                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn-cancel" onClick={handleCancel}>
+                  Annuler
+                </button>
+                <button type="submit" className="btn-submit">
+                  <IconCheck size={16} />
+                  Mettre à jour
+                </button>
               </div>
             </form>
           </div>

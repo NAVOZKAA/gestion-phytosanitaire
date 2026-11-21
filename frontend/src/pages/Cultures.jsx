@@ -1,25 +1,28 @@
-import { useEffect, useState } from "react";
-import "./Cultures.css";
-import api from "../services/api";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { IconCulture, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import './Cultures.css';
 
 function Cultures() {
-  const [editingId, setEditingId] = useState(null);
   const [cultures, setCultures] = useState([]);
-  const [nom, setNom] = useState("");
-  const [type, setType] = useState("");
-  const [superficie, setSuperficie] = useState("");
-
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
+
+  const [nom, setNom] = useState('');
+  const [type, setType] = useState('');
+  const [surface, setSurface] = useState('');
+  const [datePlantation, setDatePlantation] = useState('');
+
+  const [editingId, setEditingId] = useState(null);
 
   const fetchCultures = async () => {
     try {
-      const response = await api.get("/cultures");
-      setCultures(response.data);
-      setError("");
+      setLoading(true);
+      const res = await axios.get('http://localhost:8000/api/cultures');
+      setCultures(res.data);
+      setError(null);
     } catch (err) {
-      setError("Impossible de charger les cultures.");
-      console.error(err);
+      setError('Erreur lors du chargement des cultures');
     } finally {
       setLoading(false);
     }
@@ -31,277 +34,213 @@ function Cultures() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (nom === "" || type === "" || superficie === "") {
-      alert("Veuillez remplir tous les champs");
-      return;
-    }
-    if (Number(superficie) <= 0) {
-      alert("La superficie doit être supérieure à zéro");
-      return;
-    }
-
     try {
-      const data = {
-        nom,
-        type,
-        superficie: Number(superficie)
-      };
-
-      if (editingId === null) {
-        await api.post("/cultures", data);
+      if (editingId) {
+        await axios.put(`http://localhost:8000/api/cultures/${editingId}`, {
+          nom,
+          type,
+          surface,
+          date_plantation: datePlantation
+        });
       } else {
-        await api.put(`/cultures/${editingId}`, data);
+        await axios.post('http://localhost:8000/api/cultures', {
+          nom,
+          type,
+          surface,
+          date_plantation: datePlantation
+        });
       }
 
-      setNom("");
-      setType("");
-      setSuperficie("");
+      setNom('');
+      setType('');
+      setSurface('');
+      setDatePlantation('');
       setEditingId(null);
-
-      await fetchCultures();
+      fetchCultures();
     } catch (err) {
-      console.error(err);
-      alert("Erreur lors de l'enregistrement.");
+      setError("Erreur lors de l'enregistrement de la culture");
     }
   };
 
-  const handledelete = async (id) => {
-    if (window.confirm("Voulez-vous vraiment supprimer cette culture ?")) {
-      try {
-        await api.delete(`/cultures/${id}`);
-        await fetchCultures();
-      } catch (err) {
-        console.error(err);
-        alert("Erreur lors de la suppression.");
-      }
-    }
-  };
-
-  function handleEdit(id) {
-    const culture = cultures.find((culture) => culture.id === id);
-
+  const handleEdit = (culture) => {
     setNom(culture.nom);
     setType(culture.type);
-    setSuperficie(String(culture.superficie));
+    setSurface(culture.surface);
+    setDatePlantation(culture.date_plantation);
+    setEditingId(culture.id);
+  };
 
-    setEditingId(id);
-  }
-
-  function handleCancelEdit() {
+  const handleCancel = () => {
+    setNom('');
+    setType('');
+    setSurface('');
+    setDatePlantation('');
     setEditingId(null);
-    setNom("");
-    setType("");
-    setSuperficie("");
-  }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Voulez-vous vraiment supprimer cette culture ?')) return;
+    try {
+      await axios.delete(`http://localhost:8000/api/cultures/${id}`);
+      fetchCultures();
+    } catch (err) {
+      setError('Erreur lors de la suppression de la culture');
+    }
+  };
 
   if (loading) {
     return (
       <div className="page-loading">
-        <div className="loading-spinner"></div>
-        <p>Chargement des cultures...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="page-error" role="alert">
-        <span>⚠️</span> {error}
+        <div className="spinner"></div>
+        <p>Chargement des cultures en cours...</p>
       </div>
     );
   }
 
   return (
-    <div className="cultures-page">
-      <div className="cultures-header">
-        <div>
-          <h1 className="cultures-title">Gestion des cultures</h1>
-          <p className="cultures-subtitle">Suivi des parcelles et cultures agricoles</p>
-        </div>
+    <div className="cultures-container">
+      <h2>Gestion des Cultures</h2>
+
+      {error && <div className="error-message">{error}</div>}
+
+      <div className="culture-form-card">
+        <h3>
+          <IconPlus size={16} />
+          Ajouter une nouvelle culture
+        </h3>
+        <form onSubmit={handleSubmit} className="culture-form">
+          <input
+            type="text"
+            placeholder="Nom de la culture"
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            required
+          />
+          <input
+            type="text"
+            placeholder="Type (ex: Céréale, Fruit)"
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            required
+          />
+          <input
+            type="number"
+            step="0.01"
+            placeholder="Surface (ha)"
+            value={surface}
+            onChange={(e) => setSurface(e.target.value)}
+            required
+          />
+          <input
+            type="date"
+            placeholder="Date de plantation"
+            value={datePlantation}
+            onChange={(e) => setDatePlantation(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn-submit">
+            <IconCheck size={16} />
+            Enregistrer
+          </button>
+        </form>
       </div>
 
-      <div className="cultures-content">
-        <div className="cultures-table-card">
-          <div className="card-header">
-            <h2>Liste des cultures</h2>
-            <span className="card-caption">Aperçu et gestion de vos parcelles</span>
-          </div>
-
-          <div className="table-responsive">
-            <table className="cultures-table">
-              <thead>
-                <tr>
-                  <th>Culture</th>
-                  <th>Type</th>
-                  <th>Superficie</th>
-                  <th className="th-actions">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {cultures.length === 0 ? (
-                  <tr>
-                    <td colSpan="4" className="empty-state">
-                      Aucune culture enregistrée pour le moment.
-                    </td>
-                  </tr>
-                ) : (
-                  cultures.map((culture) => (
-                    <tr
-                      key={culture.id}
-                      className={editingId === culture.id ? "row-editing" : ""}
-                    >
-                      <td className="cell-nom">
-                        <span className="crop-indicator"></span>
-                        {culture.nom}
-                      </td>
-                      <td>
-                        <span className="badge-type">{culture.type}</span>
-                      </td>
-                      <td className="cell-superficie">
-                        <strong>{culture.superficie}</strong>{" "}
-                        <span className="unit">ha</span>
-                      </td>
-                      <td className="cell-actions">
-                        <button
-                          type="button"
-                          className="btn-action btn-edit"
-                          onClick={() => handleEdit(culture.id)}
-                        >
-                          Modifier
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-action btn-delete"
-                          onClick={() => handledelete(culture.id)}
-                        >
-                          Supprimer
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {editingId === null && (
-          <div className="cultures-form-card">
-            <div className="card-header">
-              <h2>Ajouter une culture</h2>
-              <span className="card-caption">Remplissez le formulaire ci-dessous</span>
-            </div>
-
-            <form className="cultures-form" onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="nom">Nom de la culture</label>
-                <input
-                  id="nom"
-                  type="text"
-                  placeholder="Ex: Tomate, Olivier..."
-                  value={nom}
-                  onChange={(e) => setNom(e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="type">Type de culture</label>
-                <input
-                  id="type"
-                  type="text"
-                  placeholder="Ex: Légume, Arbre fruitier..."
-                  value={type}
-                  onChange={(e) => setType(e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="superficie">Superficie (ha)</label>
-                <input
-                  id="superficie"
-                  type="number"
-                  placeholder="Ex: 5"
-                  value={superficie}
-                  onChange={(e) => setSuperficie(e.target.value)}
-                />
-              </div>
-
-              <div className="form-actions">
-                <button type="submit" className="btn-submit">
-                  Ajouter
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
+      <div className="table-responsive">
+        <table className="cultures-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom</th>
+              <th>Type</th>
+              <th>Surface</th>
+              <th>Date de plantation</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cultures.map((c) => (
+              <tr key={c.id}>
+                <td>{c.id}</td>
+                <td><strong>{c.nom}</strong></td>
+                <td>{c.type}</td>
+                <td>{c.surface} ha</td>
+                <td>{c.date_plantation}</td>
+                <td className="actions-cell">
+                  <button onClick={() => handleEdit(c)} className="btn-edit">
+                    <IconEdit size={14} />
+                    Modifier
+                  </button>
+                  <button onClick={() => handleDelete(c.id)} className="btn-delete">
+                    <IconTrash size={14} />
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {editingId !== null && (
-        <div className="modal-overlay" onClick={handleCancelEdit}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay">
+          <div className="modal-card">
             <div className="modal-header">
-              <div className="modal-header-text">
-                <h2>🌾 Modifier la culture</h2>
-                <span>Ajustez les informations de la parcelle</span>
-              </div>
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={handleCancelEdit}
-                title="Fermer"
-              >
-                ✕
+              <h3>
+                <IconEdit size={18} />
+                Modifier la Culture #{editingId}
+              </h3>
+              <button type="button" className="modal-close-btn" onClick={handleCancel}>
+                <IconClose size={16} />
               </button>
             </div>
-
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label htmlFor="modal-nom">Nom de la culture</label>
+                  <label>Nom de la culture</label>
                   <input
-                    id="modal-nom"
                     type="text"
-                    placeholder="Ex: Tomate, Olivier..."
                     value={nom}
                     onChange={(e) => setNom(e.target.value)}
+                    required
                   />
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="modal-type">Type de culture</label>
+                  <label>Type (ex: Céréale, Fruit, Maraîchage)</label>
                   <input
-                    id="modal-type"
                     type="text"
-                    placeholder="Ex: Légume, Arbre fruitier..."
                     value={type}
                     onChange={(e) => setType(e.target.value)}
+                    required
                   />
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="modal-superficie">Superficie (ha)</label>
+                  <label>Surface (hectares)</label>
                   <input
-                    id="modal-superficie"
                     type="number"
-                    placeholder="Ex: 5"
-                    value={superficie}
-                    onChange={(e) => setSuperficie(e.target.value)}
+                    step="0.01"
+                    value={surface}
+                    onChange={(e) => setSurface(e.target.value)}
+                    required
                   />
                 </div>
-
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn-cancel"
-                    onClick={handleCancelEdit}
-                  >
-                    Annuler
-                  </button>
-                  <button type="submit" className="btn-submit">
-                    Enregistrer les modifications
-                  </button>
+                <div className="form-group">
+                  <label>Date de plantation</label>
+                  <input
+                    type="date"
+                    value={datePlantation}
+                    onChange={(e) => setDatePlantation(e.target.value)}
+                    required
+                  />
                 </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn-cancel" onClick={handleCancel}>
+                  Annuler
+                </button>
+                <button type="submit" className="btn-submit">
+                  <IconCheck size={16} />
+                  Mettre à jour
+                </button>
               </div>
             </form>
           </div>

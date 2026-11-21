@@ -1,121 +1,81 @@
-import { useState, useEffect } from "react";
-import api from "../services/api";
-import "./Historiques.css";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { IconHistorique } from '../components/Icons';
+import './Historiques.css';
 
-function Historique() {
-    const [applications, setApplications] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+function Historiques() {
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    const fetchApplications = async () => {
-        try {
-            const response = await api.get("/applications");
-            setApplications(response.data);
-            setError("");
-        } catch (err) {
-            setError("Impossible de charger l'historique.");
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchApplications();
-    }, []);
-
-    if (loading) {
-        return (
-            <div className="page-loading">
-                <div className="loading-spinner"></div>
-                <p>Chargement de l'historique...</p>
-            </div>
-        );
+  const fetchHistoriques = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get('http://localhost:8000/api/applications');
+      setApplications(res.data);
+      setError(null);
+    } catch (err) {
+      setError('Erreur lors du chargement de l\'historique');
+    } finally {
+      setLoading(false);
     }
+  };
 
-    if (error) {
-        return (
-            <div className="page-error" role="alert">
-                <span>⚠️</span> {error}
-            </div>
-        );
-    }
+  useEffect(() => {
+    fetchHistoriques();
+  }, []);
 
+  if (loading) {
     return (
-        <div className="historique-page">
-            <div className="historique-header">
-                <div>
-                    <h1 className="historique-title">Historique des traitements</h1>
-                    <p className="historique-subtitle">Consultation et traçabilité des interventions phytosanitaires</p>
-                </div>
-            </div>
-
-            <div className="historique-card">
-                <div className="card-header">
-                    <h2>Historique des applications</h2>
-                    <span className="card-caption">Traçabilité complète des interventions sur les cultures</span>
-                </div>
-
-                <div className="table-responsive">
-                    <table className="historique-table">
-                        <thead>
-                            <tr>
-                                <th>Culture</th>
-                                <th>Maladie</th>
-                                <th>Traitement</th>
-                                <th>Date d'application</th>
-                                <th>Date de suivi</th>
-                                <th>Observations</th>
-                                <th>Résultat</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {applications.map((application) => (
-                                <tr key={application.id}>
-                                    <td>
-                                        <span className="badge-culture">
-                                            {application.culture?.nom || "Culture #" + application.culture_id}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span className="badge-maladie">
-                                            {application.maladie?.nom || "Maladie #" + application.maladie_id}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span className="badge-traitement">
-                                            {application.traitement?.nom || "Traitement #" + application.traitement_id}
-                                        </span>
-                                    </td>
-                                    <td className="cell-date">
-                                        {application.date_application || application.dateApplication}
-                                    </td>
-                                    <td className="cell-date">
-                                        {application.date_suivi || application.dateSuivi || "-"}
-                                    </td>
-                                    <td className="cell-obs">{application.observations || "-"}</td>
-                                    <td>
-                                        <span className="badge-resultat">
-                                            {application.resultat || "À évaluer"}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {applications.length === 0 && (
-                                <tr>
-                                    <td colSpan="7" className="empty-state">
-                                        Aucune application enregistrée.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+      <div className="page-loading">
+        <div className="spinner"></div>
+        <p>Chargement du registre phytosanitaire...</p>
+      </div>
     );
+  }
+
+  return (
+    <div className="historiques-container">
+      <h2>Registre Phytosanitaire & Historique</h2>
+
+      {error && <div className="error-message">{error}</div>}
+
+      <div className="table-responsive">
+        <table className="historiques-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Culture</th>
+              <th>Type</th>
+              <th>Surface</th>
+              <th>Traitement</th>
+              <th>Matière Active</th>
+              <th>Dose Appliquée</th>
+              <th>DAR (Jours)</th>
+              <th>Observations</th>
+            </tr>
+          </thead>
+          <tbody>
+            {applications.map((app) => (
+              <tr key={app.id}>
+                <td>#{app.id}</td>
+                <td>{app.date_application}</td>
+                <td><strong>{app.culture ? app.culture.nom : '-'}</strong></td>
+                <td>{app.culture ? app.culture.type : '-'}</td>
+                <td>{app.culture ? `${app.culture.surface} ha` : '-'}</td>
+                <td><strong>{app.traitement ? app.traitement.nom_commercial : '-'}</strong></td>
+                <td>{app.traitement ? app.traitement.matiere_active : '-'}</td>
+                <td>{app.dose_reelle}</td>
+                <td>{app.traitement ? `${app.traitement.delai_avant_recolte} j` : '-'}</td>
+                <td>{app.remarques || '-'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
-export default Historique;
+export default Historiques;
