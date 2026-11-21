@@ -90,93 +90,144 @@ function Traitements() {
   if (loading) {
     return (
       <div className="page-loading">
-        <div className="spinner"></div>
+        <div className="loading-spinner"></div>
         <p>Chargement des produits phytosanitaires...</p>
       </div>
     );
   }
 
   return (
-    <div className="traitements-container">
-      <h2>Traitements Phytosanitaires</h2>
+    <div className="page-container">
+      <div className="page-header-wrap">
+        <div>
+          <h2>Traitements Phytosanitaires</h2>
+          <p>Catalogue des produits homologués, matières actives, doses recommandées et DAR</p>
+        </div>
+      </div>
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="traitement-form-card">
-        <h3>
-          <IconPlus size={16} />
-          Enregistrer un nouveau produit
-        </h3>
-        <form onSubmit={handleSubmit} className="traitement-form">
-          <input
-            type="text"
-            placeholder="Nom commercial du produit"
-            value={nomCommercial}
-            onChange={(e) => setNomCommercial(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Matière active"
-            value={matiereActive}
-            onChange={(e) => setMatiereActive(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Dose recommandée (ex: 2.5 L/ha)"
-            value={doseRecommandee}
-            onChange={(e) => setDoseRecommandee(e.target.value)}
-            required
-          />
-          <input
-            type="number"
-            placeholder="Délai avant récolte (DAR en jours)"
-            value={delaiAvantRecolte}
-            onChange={(e) => setDelaiAvantRecolte(e.target.value)}
-            required
-          />
-          <button type="submit" className="btn-submit">
-            <IconCheck size={16} />
-            Enregistrer
-          </button>
+      <div className="panel-card">
+        <div className="panel-card-header">
+          <h3>
+            <IconPlus size={16} />
+            Enregistrer un nouveau produit phytosanitaire
+          </h3>
+        </div>
+        <form onSubmit={handleSubmit} className="form-grid-horizontal">
+          <div className="form-field">
+            <label>Nom commercial</label>
+            <input
+              type="text"
+              placeholder="Ex: Cuprofix Ultra"
+              value={nomCommercial}
+              onChange={(e) => setNomCommercial(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label>Matière active</label>
+            <input
+              type="text"
+              placeholder="Ex: Sulfate de cuivre"
+              value={matiereActive}
+              onChange={(e) => setMatiereActive(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label>Dose recommandée</label>
+            <input
+              type="text"
+              placeholder="Ex: 2.5 L/ha ou 300 g/hl"
+              value={doseRecommandee}
+              onChange={(e) => setDoseRecommandee(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label>Délai avant récolte (jours)</label>
+            <input
+              type="number"
+              placeholder="Ex: 14"
+              value={delaiAvantRecolte}
+              onChange={(e) => setDelaiAvantRecolte(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-actions">
+            <button type="submit" className="btn-primary-action">
+              <IconCheck size={16} />
+              Enregistrer
+            </button>
+          </div>
         </form>
       </div>
 
-      <div className="table-responsive">
-        <table className="traitements-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nom commercial</th>
-              <th>Matière active</th>
-              <th>Dose recommandée</th>
-              <th>DAR (jours)</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {traitements.map((t) => (
-              <tr key={t.id}>
-                <td>{t.id}</td>
-                <td><strong>{t.nom_commercial}</strong></td>
-                <td>{t.matiere_active}</td>
-                <td>{t.dose_recommandee}</td>
-                <td><span className="dar-badge">{t.delai_avant_recolte} jours</span></td>
-                <td className="actions-cell">
-                  <button onClick={() => handleEdit(t)} className="btn-edit">
-                    <IconEdit size={14} />
-                    Modifier
-                  </button>
-                  <button onClick={() => handleDelete(t.id)} className="btn-delete">
-                    <IconTrash size={14} />
-                    Supprimer
-                  </button>
-                </td>
+      <div className="panel-card">
+        <div className="panel-card-header">
+          <h3>
+            <IconTraitement size={16} />
+            Catalogue des solutions de traitement homologuées
+          </h3>
+        </div>
+        <div className="data-table-container">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom commercial</th>
+                <th>Matière active</th>
+                <th>Dose recommandée</th>
+                <th>DAR (jours)</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {traitements.length === 0 ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                    Aucun traitement homologué pour le moment.
+                  </td>
+                </tr>
+              ) : (
+                traitements.map((t) => (
+                  <tr key={t.id}>
+                    <td>#{t.id}</td>
+                    <td><strong>{t.nom_commercial}</strong></td>
+                    <td>{t.matiere_active}</td>
+                    <td>{t.dose_recommandee}</td>
+                    <td>
+                      <span style={{
+                        display: 'inline-block',
+                        background: '#eff6ff',
+                        color: '#1d4ed8',
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        fontWeight: 600,
+                        fontSize: '12px'
+                      }}>
+                        {t.delai_avant_recolte} jours
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                        <button onClick={() => handleEdit(t)} className="btn-table-edit">
+                          <IconEdit size={14} />
+                          Modifier
+                        </button>
+                        <button onClick={() => handleDelete(t.id)} className="btn-table-delete">
+                          <IconTrash size={14} />
+                          Supprimer
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {editingId !== null && (
@@ -184,8 +235,8 @@ function Traitements() {
           <div className="modal-card">
             <div className="modal-header">
               <h3>
-                <IconEdit size={18} />
-                Modifier le Traitement #{editingId}
+                <IconEdit size={16} />
+                Modifier le produit #{editingId}
               </h3>
               <button type="button" className="modal-close-btn" onClick={handleCancel}>
                 <IconClose size={16} />
@@ -194,7 +245,7 @@ function Traitements() {
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label>Nom commercial du produit</label>
+                  <label>Nom commercial</label>
                   <input
                     type="text"
                     value={nomCommercial}
@@ -236,7 +287,7 @@ function Traitements() {
                 </button>
                 <button type="submit" className="btn-submit">
                   <IconCheck size={16} />
-                  Mettre à jour
+                  Enregistrer les modifications
                 </button>
               </div>
             </form>

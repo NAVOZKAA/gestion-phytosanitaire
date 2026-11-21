@@ -91,7 +91,7 @@ function Applications({ applications, setApplications }) {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer cette application ?')) return;
+    if (!window.confirm('Voulez-vous vraiment supprimer cette intervention ?')) return;
     try {
       await axios.delete(`http://localhost:8000/api/applications/${id}`);
       fetchData();
@@ -103,115 +103,157 @@ function Applications({ applications, setApplications }) {
   if (loading) {
     return (
       <div className="page-loading">
-        <div className="spinner"></div>
+        <div className="loading-spinner"></div>
         <p>Chargement des interventions phytosanitaires...</p>
       </div>
     );
   }
 
   return (
-    <div className="applications-container">
-      <h2>Interventions & Applications</h2>
+    <div className="page-container">
+      <div className="page-header-wrap">
+        <div>
+          <h2>Interventions & Traitements Terrain</h2>
+          <p>Enregistrement des passages phytosanitaires sur les parcelles et traçabilité</p>
+        </div>
+      </div>
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="application-form-card">
-        <h3>
-          <IconPlus size={16} />
-          Enregistrer une intervention terrain
-        </h3>
-        <form onSubmit={handleSubmit} className="application-form">
-          <select
-            value={cultureId}
-            onChange={(e) => setCultureId(e.target.value)}
-            required
-          >
-            <option value="">Sélectionner une culture</option>
-            {cultures.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nom} ({c.type})
-              </option>
-            ))}
-          </select>
+      <div className="panel-card">
+        <div className="panel-card-header">
+          <h3>
+            <IconPlus size={16} />
+            Consigner une nouvelle intervention
+          </h3>
+        </div>
+        <form onSubmit={handleSubmit} className="form-grid-horizontal">
+          <div className="form-field">
+            <label>Parcelle / Culture</label>
+            <select
+              value={cultureId}
+              onChange={(e) => setCultureId(e.target.value)}
+              required
+            >
+              <option value="">Sélectionner une culture</option>
+              {cultures.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nom} ({c.type})
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            value={traitementId}
-            onChange={(e) => setTraitementId(e.target.value)}
-            required
-          >
-            <option value="">Sélectionner un produit</option>
-            {traitements.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nom_commercial}
-              </option>
-            ))}
-          </select>
+          <div className="form-field">
+            <label>Produit appliqué</label>
+            <select
+              value={traitementId}
+              onChange={(e) => setTraitementId(e.target.value)}
+              required
+            >
+              <option value="">Sélectionner un produit</option>
+              {traitements.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nom_commercial}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <input
-            type="date"
-            value={dateApplication}
-            onChange={(e) => setDateApplication(e.target.value)}
-            required
-          />
+          <div className="form-field">
+            <label>Date de l'intervention</label>
+            <input
+              type="date"
+              value={dateApplication}
+              onChange={(e) => setDateApplication(e.target.value)}
+              required
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Dose réelle appliquée"
-            value={doseReelle}
-            onChange={(e) => setDoseReelle(e.target.value)}
-            required
-          />
+          <div className="form-field">
+            <label>Dose réelle appliquée</label>
+            <input
+              type="text"
+              placeholder="Ex: 2.5 L/ha"
+              value={doseReelle}
+              onChange={(e) => setDoseReelle(e.target.value)}
+              required
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Observations / Remarques"
-            value={remarques}
-            onChange={(e) => setRemarques(e.target.value)}
-          />
+          <div className="form-field">
+            <label>Observations terrain</label>
+            <input
+              type="text"
+              placeholder="Ex: Traitement matinal, vent nul"
+              value={remarques}
+              onChange={(e) => setRemarques(e.target.value)}
+            />
+          </div>
 
-          <button type="submit" className="btn-submit">
-            <IconCheck size={16} />
-            Enregistrer
-          </button>
+          <div className="form-actions">
+            <button type="submit" className="btn-primary-action">
+              <IconCheck size={16} />
+              Enregistrer l'intervention
+            </button>
+          </div>
         </form>
       </div>
 
-      <div className="table-responsive">
-        <table className="applications-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Culture</th>
-              <th>Traitement</th>
-              <th>Date</th>
-              <th>Dose appliquée</th>
-              <th>Remarques</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {applications.map((a) => (
-              <tr key={a.id}>
-                <td>{a.id}</td>
-                <td><strong>{a.culture ? a.culture.nom : `Culture #${a.culture_id}`}</strong></td>
-                <td>{a.traitement ? a.traitement.nom_commercial : `Traitement #${a.traitement_id}`}</td>
-                <td>{a.date_application}</td>
-                <td>{a.dose_reelle}</td>
-                <td>{a.remarques || '-'}</td>
-                <td className="actions-cell">
-                  <button onClick={() => handleEdit(a)} className="btn-edit">
-                    <IconEdit size={14} />
-                    Modifier
-                  </button>
-                  <button onClick={() => handleDelete(a.id)} className="btn-delete">
-                    <IconTrash size={14} />
-                    Supprimer
-                  </button>
-                </td>
+      <div className="panel-card">
+        <div className="panel-card-header">
+          <h3>
+            <IconApplication size={16} />
+            Historique des applications enregistrées
+          </h3>
+        </div>
+        <div className="data-table-container">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Culture / Parcelle</th>
+                <th>Traitement appliqué</th>
+                <th>Date d'intervention</th>
+                <th>Dose réelle</th>
+                <th>Observations</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {applications.length === 0 ? (
+                <tr>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                    Aucune intervention consignée pour le moment.
+                  </td>
+                </tr>
+              ) : (
+                applications.map((a) => (
+                  <tr key={a.id}>
+                    <td>#{a.id}</td>
+                    <td><strong>{a.culture ? a.culture.nom : `Culture #${a.culture_id}`}</strong></td>
+                    <td>{a.traitement ? a.traitement.nom_commercial : `Traitement #${a.traitement_id}`}</td>
+                    <td>{a.date_application}</td>
+                    <td>{a.dose_reelle}</td>
+                    <td>{a.remarques || '-'}</td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                        <button onClick={() => handleEdit(a)} className="btn-table-edit">
+                          <IconEdit size={14} />
+                          Modifier
+                        </button>
+                        <button onClick={() => handleDelete(a.id)} className="btn-table-delete">
+                          <IconTrash size={14} />
+                          Supprimer
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {editingId !== null && (
@@ -219,8 +261,8 @@ function Applications({ applications, setApplications }) {
           <div className="modal-card">
             <div className="modal-header">
               <h3>
-                <IconEdit size={18} />
-                Modifier l'Intervention #{editingId}
+                <IconEdit size={16} />
+                Modifier l'intervention #{editingId}
               </h3>
               <button type="button" className="modal-close-btn" onClick={handleCancel}>
                 <IconClose size={16} />
@@ -229,7 +271,7 @@ function Applications({ applications, setApplications }) {
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label>Culture traitée</label>
+                  <label>Culture / Parcelle</label>
                   <select
                     value={cultureId}
                     onChange={(e) => setCultureId(e.target.value)}
@@ -244,7 +286,7 @@ function Applications({ applications, setApplications }) {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Produit / Traitement</label>
+                  <label>Produit appliqué</label>
                   <select
                     value={traitementId}
                     onChange={(e) => setTraitementId(e.target.value)}
@@ -259,7 +301,7 @@ function Applications({ applications, setApplications }) {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Date de l'application</label>
+                  <label>Date de l'intervention</label>
                   <input
                     type="date"
                     value={dateApplication}
@@ -268,7 +310,7 @@ function Applications({ applications, setApplications }) {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Dose réelle appliquée (L/ha ou kg/ha)</label>
+                  <label>Dose réelle appliquée</label>
                   <input
                     type="text"
                     value={doseReelle}
@@ -277,7 +319,7 @@ function Applications({ applications, setApplications }) {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Remarques / Conditions météo</label>
+                  <label>Observations / Conditions météo</label>
                   <input
                     type="text"
                     value={remarques}
@@ -291,7 +333,7 @@ function Applications({ applications, setApplications }) {
                 </button>
                 <button type="submit" className="btn-submit">
                   <IconCheck size={16} />
-                  Mettre à jour
+                  Enregistrer les modifications
                 </button>
               </div>
             </form>

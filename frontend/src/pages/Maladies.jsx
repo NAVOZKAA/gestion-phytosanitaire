@@ -84,82 +84,118 @@ function Maladies() {
   if (loading) {
     return (
       <div className="page-loading">
-        <div className="spinner"></div>
+        <div className="loading-spinner"></div>
         <p>Chargement du répertoire des pathologies...</p>
       </div>
     );
   }
 
   return (
-    <div className="maladies-container">
-      <h2>Maladies & Ravageurs</h2>
+    <div className="page-container">
+      <div className="page-header-wrap">
+        <div>
+          <h2>Maladies & Ravageurs</h2>
+          <p>Référentiel des bio-agresseurs, symptômes observés et diagnostics sanitaires</p>
+        </div>
+      </div>
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="maladie-form-card">
-        <h3>
-          <IconPlus size={16} />
-          Ajouter une nouvelle maladie ou ravageur
-        </h3>
-        <form onSubmit={handleSubmit} className="maladie-form">
-          <input
-            type="text"
-            placeholder="Nom de la maladie"
-            value={nom}
-            onChange={(e) => setNom(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Description pathologique"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Symptômes observés"
-            value={symptomes}
-            onChange={(e) => setSymptomes(e.target.value)}
-          />
-          <button type="submit" className="btn-submit">
-            <IconCheck size={16} />
-            Enregistrer
-          </button>
+      <div className="panel-card">
+        <div className="panel-card-header">
+          <h3>
+            <IconPlus size={16} />
+            Déclarer une nouvelle maladie ou ravageur
+          </h3>
+        </div>
+        <form onSubmit={handleSubmit} className="form-grid-horizontal">
+          <div className="form-field">
+            <label>Nom de la maladie</label>
+            <input
+              type="text"
+              placeholder="Ex: Mildiou, Oïdium..."
+              value={nom}
+              onChange={(e) => setNom(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label>Description</label>
+            <input
+              type="text"
+              placeholder="Agent pathogène, conditions..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+          <div className="form-field">
+            <label>Symptômes observés</label>
+            <input
+              type="text"
+              placeholder="Taches foliaires, nécrose..."
+              value={symptomes}
+              onChange={(e) => setSymptomes(e.target.value)}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="submit" className="btn-primary-action">
+              <IconCheck size={16} />
+              Enregistrer
+            </button>
+          </div>
         </form>
       </div>
 
-      <div className="table-responsive">
-        <table className="maladies-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nom</th>
-              <th>Description</th>
-              <th>Symptômes</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {maladies.map((m) => (
-              <tr key={m.id}>
-                <td>{m.id}</td>
-                <td><strong>{m.nom}</strong></td>
-                <td>{m.description || '-'}</td>
-                <td>{m.symptomes || '-'}</td>
-                <td className="actions-cell">
-                  <button onClick={() => handleEdit(m)} className="btn-edit">
-                    <IconEdit size={14} />
-                    Modifier
-                  </button>
-                  <button onClick={() => handleDelete(m.id)} className="btn-delete">
-                    <IconTrash size={14} />
-                    Supprimer
-                  </button>
-                </td>
+      <div className="panel-card">
+        <div className="panel-card-header">
+          <h3>
+            <IconMaladie size={16} />
+            Répertoire des pathologies et bio-agresseurs
+          </h3>
+        </div>
+        <div className="data-table-container">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom de la pathologie</th>
+                <th>Description</th>
+                <th>Symptômes</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {maladies.length === 0 ? (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                    Aucune pathologie répertoriée pour le moment.
+                  </td>
+                </tr>
+              ) : (
+                maladies.map((m) => (
+                  <tr key={m.id}>
+                    <td>#{m.id}</td>
+                    <td><strong>{m.nom}</strong></td>
+                    <td>{m.description || '-'}</td>
+                    <td>{m.symptomes || '-'}</td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                        <button onClick={() => handleEdit(m)} className="btn-table-edit">
+                          <IconEdit size={14} />
+                          Modifier
+                        </button>
+                        <button onClick={() => handleDelete(m.id)} className="btn-table-delete">
+                          <IconTrash size={14} />
+                          Supprimer
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {editingId !== null && (
@@ -167,8 +203,8 @@ function Maladies() {
           <div className="modal-card">
             <div className="modal-header">
               <h3>
-                <IconEdit size={18} />
-                Modifier la Maladie #{editingId}
+                <IconEdit size={16} />
+                Modifier la pathologie #{editingId}
               </h3>
               <button type="button" className="modal-close-btn" onClick={handleCancel}>
                 <IconClose size={16} />
@@ -177,7 +213,7 @@ function Maladies() {
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label>Nom de la pathologie</label>
+                  <label>Nom de la maladie</label>
                   <input
                     type="text"
                     value={nom}
@@ -191,7 +227,7 @@ function Maladies() {
                     rows="3"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Détails du champignon, virus ou insecte..."
+                    placeholder="Description du champignon ou ravageur..."
                   ></textarea>
                 </div>
                 <div className="form-group">
@@ -200,7 +236,7 @@ function Maladies() {
                     rows="3"
                     value={symptomes}
                     onChange={(e) => setSymptomes(e.target.value)}
-                    placeholder="Taches foliaires, nécroses, flétrissement..."
+                    placeholder="Symptômes détaillés..."
                   ></textarea>
                 </div>
               </div>
@@ -210,7 +246,7 @@ function Maladies() {
                 </button>
                 <button type="submit" className="btn-submit">
                   <IconCheck size={16} />
-                  Mettre à jour
+                  Enregistrer les modifications
                 </button>
               </div>
             </form>
