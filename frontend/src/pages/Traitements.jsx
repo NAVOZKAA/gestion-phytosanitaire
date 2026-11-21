@@ -101,7 +101,20 @@ function Traitements() {
   );
 
   if (loading) {
-    return <p>Chargement des traitements...</p>;
+    return (
+      <div className="page-loading">
+        <div className="loading-spinner"></div>
+        <p>Chargement des traitements...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-error" role="alert">
+        <span>⚠️</span> {error}
+      </div>
+    );
   }
 
   return (
@@ -116,7 +129,6 @@ function Traitements() {
       </div>
 
       <div className="traitements-content">
-        {/* Table Card */}
         <div className="traitements-card">
           <div className="card-header">
             <h2>Liste des traitements</h2>
@@ -203,84 +215,151 @@ function Traitements() {
           </div>
         </div>
 
-        {/* Form Card */}
-        <div className="traitements-form-card">
-          <div className="card-header">
-            <h2>
-              {editingId === null
-                ? "Ajouter un traitement"
-                : "Modifier le traitement"}
-            </h2>
-            <span className="card-caption">
-              {editingId === null
-                ? "Renseignez le protocole et dosage"
-                : "Ajustez les informations du traitement"}
-            </span>
-          </div>
-
-          <form className="traitements-form" onSubmit={handleSubmit}>
-            <div className="form-groupe">
-              <label htmlFor="nom">Nom du traitement</label>
-              <input
-                id="nom"
-                type="text"
-                placeholder="Ex: Traitement antifongique..."
-                value={nom}
-                onChange={(e) => setNom(e.target.value)}
-              />
+        {editingId === null && (
+          <div className="traitements-form-card">
+            <div className="card-header">
+              <h2>Ajouter un traitement</h2>
+              <span className="card-caption">
+                Renseignez le protocole et dosage
+              </span>
             </div>
 
-            <div className="form-groupe">
-              <label htmlFor="description">Description</label>
-              <input
-                id="description"
-                type="text"
-                placeholder="Ex: Contre les maladies foliaires..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
+            <form className="traitements-form" onSubmit={handleSubmit}>
+              <div className="form-groupe">
+                <label htmlFor="nom">Nom du traitement</label>
+                <input
+                  id="nom"
+                  type="text"
+                  placeholder="Ex: Traitement antifongique..."
+                  value={nom}
+                  onChange={(e) => setNom(e.target.value)}
+                />
+              </div>
 
-            <div className="form-groupe">
-              <label htmlFor="produit">Produit phytosanitaire</label>
-              <input
-                id="produit"
-                type="text"
-                placeholder="Ex: Bouillie bordelaise..."
-                value={produit}
-                onChange={(e) => setProduit(e.target.value)}
-              />
-            </div>
+              <div className="form-groupe">
+                <label htmlFor="description">Description</label>
+                <input
+                  id="description"
+                  type="text"
+                  placeholder="Ex: Contre les maladies foliaires..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
 
-            <div className="form-groupe">
-              <label htmlFor="dosage">Dosage recommandé</label>
-              <input
-                id="dosage"
-                type="text"
-                placeholder="Ex: 2 g/L, 100 ml/ha..."
-                value={dosage}
-                onChange={(e) => setDosage(e.target.value)}
-              />
-            </div>
+              <div className="form-groupe">
+                <label htmlFor="produit">Produit phytosanitaire</label>
+                <input
+                  id="produit"
+                  type="text"
+                  placeholder="Ex: Bouillie bordelaise..."
+                  value={produit}
+                  onChange={(e) => setProduit(e.target.value)}
+                />
+              </div>
 
-            <div className="form-actions">
-              <button type="submit" className="btn-submit">
-                {editingId === null ? "Ajouter" : "Enregistrer"}
-              </button>
+              <div className="form-groupe">
+                <label htmlFor="dosage">Dosage recommandé</label>
+                <input
+                  id="dosage"
+                  type="text"
+                  placeholder="Ex: 2 g/L, 100 ml/ha..."
+                  value={dosage}
+                  onChange={(e) => setDosage(e.target.value)}
+                />
+              </div>
 
-              {editingId !== null && (
-                <button
-                  type="button"
-                  className="btn-cancel"
-                  onClick={handleCancelEdit}
-                >
-                  Annuler
+              <div className="form-actions">
+                <button type="submit" className="btn-submit">
+                  Ajouter
                 </button>
-              )}
-            </div>
-          </form>
-        </div>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
+
+      {editingId !== null && (
+        <div className="modal-overlay" onClick={handleCancelEdit}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-header-text">
+                <h2>💊 Modifier le traitement</h2>
+                <span>Ajustez les paramètres du protocole</span>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={handleCancelEdit}
+                title="Fermer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="form-groupe">
+                  <label htmlFor="modal-traitement-nom">Nom du traitement</label>
+                  <input
+                    id="modal-traitement-nom"
+                    type="text"
+                    placeholder="Ex: Traitement antifongique..."
+                    value={nom}
+                    onChange={(e) => setNom(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-groupe">
+                  <label htmlFor="modal-traitement-desc">Description</label>
+                  <input
+                    id="modal-traitement-desc"
+                    type="text"
+                    placeholder="Ex: Contre les maladies foliaires..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-groupe">
+                  <label htmlFor="modal-traitement-prod">Produit phytosanitaire</label>
+                  <input
+                    id="modal-traitement-prod"
+                    type="text"
+                    placeholder="Ex: Bouillie bordelaise..."
+                    value={produit}
+                    onChange={(e) => setProduit(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-groupe">
+                  <label htmlFor="modal-traitement-dose">Dosage recommandé</label>
+                  <input
+                    id="modal-traitement-dose"
+                    type="text"
+                    placeholder="Ex: 2 g/L, 100 ml/ha..."
+                    value={dosage}
+                    onChange={(e) => setDosage(e.target.value)}
+                  />
+                </div>
+
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn-cancel"
+                    onClick={handleCancelEdit}
+                  >
+                    Annuler
+                  </button>
+                  <button type="submit" className="btn-submit">
+                    Enregistrer les modifications
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

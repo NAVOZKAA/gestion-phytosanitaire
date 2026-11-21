@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
+import "./Alertes.css";
 
 function Alertes() {
     const [alertes, setAlertes] = useState([]);
@@ -81,94 +82,160 @@ function Alertes() {
     };
 
     if (loading) {
-        return <p>Chargement des alertes...</p>;
+        return (
+            <div className="page-loading">
+                <div className="loading-spinner"></div>
+                <p>Chargement des alertes...</p>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="page-error" role="alert">
+                <span>⚠️</span> {error}
+            </div>
+        );
     }
 
     return (
-        <div>
-            <h1>Gestion des alertes</h1>
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="titre">Titre</label>
-                <input
-                    id="titre"
-                    type="text"
-                    value={titre}
-                    onChange={(e) => setTitre(e.target.value)}
-                />
+        <div className="alertes-page">
+            <div className="alertes-header">
+                <div>
+                    <h1 className="alertes-title">Gestion des alertes</h1>
+                    <p className="alertes-subtitle">Notification et veille des risques phytosanitaires</p>
+                </div>
+            </div>
 
-                <label>Message</label>
-                <textarea
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                />
+            <div className="alertes-content">
+                <div className="alertes-card">
+                    <div className="card-header">
+                        <h2>Liste des alertes</h2>
+                        <span className="card-caption">Signalements manuels et automatisés</span>
+                    </div>
 
-                <label>Type d'alerte</label>
-                <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                >
-                    <option value="Manuelle">Manuelle</option>
-                    <option value="Automatique">Automatique</option>
-                </select>
+                    <div className="table-responsive">
+                        <table className="alertes-table">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Message</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th className="th-actions">Actions</th>
+                                </tr>
+                            </thead>
 
-                <label>Date de l'alerte</label>
-                <input
-                    type="date"
-                    value={dateAlerte}
-                    onChange={(e) => setDateAlerte(e.target.value)}
-                />
+                            <tbody>
+                                {alertes.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="6" className="empty-state">
+                                            Aucune alerte disponible.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    alertes.map((alerte) => (
+                                        <tr key={alerte.id}>
+                                            <td className="cell-alerte-titre">
+                                                <span className="alerte-indicator"></span>
+                                                {alerte.titre}
+                                            </td>
+                                            <td className="cell-message">{alerte.message}</td>
+                                            <td>
+                                                <span className="badge-type-alerte">{alerte.type}</span>
+                                            </td>
+                                            <td className="cell-date">
+                                                {alerte.date_alerte || alerte.dateAlerte}
+                                            </td>
+                                            <td>
+                                                <span className={alerte.lue ? "badge-statut-lue" : "badge-statut-non-lue"}>
+                                                    {alerte.lue ? "Lue" : "Non lue"}
+                                                </span>
+                                            </td>
+                                            <td className="cell-actions">
+                                                {!alerte.lue && (
+                                                    <button
+                                                        type="button"
+                                                        className="btn-mark-read"
+                                                        onClick={() => handleMarkAsRead(alerte.id)}
+                                                    >
+                                                        Marquer comme lue
+                                                    </button>
+                                                )}
 
-                <button type="submit">Créer une alerte</button>
-            </form>
-            <h2>Liste des alertes</h2>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Titre</th>
-                        <th>Message</th>
-                        <th>Type</th>
-                        <th>Date</th>
-                        <th>Statut</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {alertes.map((alerte) => (
-                        <tr key={alerte.id}>
-                            <td>{alerte.titre}</td>
-                            <td>{alerte.message}</td>
-                            <td>{alerte.type}</td>
-                            <td>{alerte.date_alerte || alerte.dateAlerte}</td>
-                            <td>{alerte.lue ? "Lue" : "Non lue"}</td>
-                            <td>
-                                {!alerte.lue && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleMarkAsRead(alerte.id)}
-                                    >
-                                        Marquer comme lue
-                                    </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn-delete"
+                                                    onClick={() => handleDelete(alerte.id)}
+                                                >
+                                                    Supprimer
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
                                 )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() => handleDelete(alerte.id)}
-                                >
-                                    Supprimer
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
+                <div className="alertes-form-card">
+                    <div className="card-header">
+                        <h2>Créer une alerte</h2>
+                        <span className="card-caption">Publier un nouveau signalement</span>
+                    </div>
 
-                    {alertes.length === 0 && (
-                        <tr>
-                            <td colSpan="6">Aucune alerte disponible.</td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                    <form onSubmit={handleSubmit} className="alertes-form">
+                        <div className="form-group">
+                            <label htmlFor="titre">Titre de l'alerte</label>
+                            <input
+                                id="titre"
+                                type="text"
+                                placeholder="Ex: Risque de mildiou élevé..."
+                                value={titre}
+                                onChange={(e) => setTitre(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="message">Message détaillé</label>
+                            <textarea
+                                id="message"
+                                placeholder="Détails du risque, conditions observées..."
+                                value={message}
+                                onChange={(e) => setMessage(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="type">Type d'alerte</label>
+                            <select
+                                id="type"
+                                value={type}
+                                onChange={(e) => setType(e.target.value)}
+                            >
+                                <option value="Manuelle">Manuelle</option>
+                                <option value="Automatique">Automatique</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="dateAlerte">Date de l'alerte</label>
+                            <input
+                                id="dateAlerte"
+                                type="date"
+                                value={dateAlerte}
+                                onChange={(e) => setDateAlerte(e.target.value)}
+                            />
+                        </div>
+
+                        <button type="submit" className="btn-submit-alerte">
+                            Créer une alerte
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     );
 }

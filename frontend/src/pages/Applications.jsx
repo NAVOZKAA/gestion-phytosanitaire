@@ -120,7 +120,20 @@ function Applications() {
   };
 
   if (loading) {
-    return <p>Chargement des applications...</p>;
+    return (
+      <div className="page-loading">
+        <div className="loading-spinner"></div>
+        <p>Chargement des applications...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-error" role="alert">
+        <span>⚠️</span> {error}
+      </div>
+    );
   }
 
   return (
@@ -134,7 +147,7 @@ function Applications() {
 
       <div className="applications-form-card">
         <div className="card-header">
-          <h2>{editingId === null ? "Enregistrer une application" : "Modifier l'application"}</h2>
+          <h2>Enregistrer une application</h2>
           <span className="card-caption">Renseignez les détails de l'intervention phytosanitaire</span>
         </div>
 
@@ -215,13 +228,8 @@ function Applications() {
 
           <div className="form-actions">
             <button type="submit" className="btn-submit">
-              {editingId === null ? "Enregistrer l'application" : "Modifier l'application"}
+              Enregistrer l'application
             </button>
-            {editingId !== null && (
-              <button type="button" className="btn-cancel" onClick={handleCancelEdit}>
-                Annuler
-              </button>
-            )}
           </div>
         </form>
       </div>
@@ -304,6 +312,122 @@ function Applications() {
           </table>
         </div>
       </div>
+
+      {editingId !== null && (
+        <div className="modal-overlay" onClick={handleCancelEdit}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-header-text">
+                <h2>🚜 Modifier l'intervention</h2>
+                <span>Ajustez les paramètres de l'application phytosanitaire</span>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={handleCancelEdit}
+                title="Fermer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="form-group">
+                  <label htmlFor="modal-culture">Culture</label>
+                  <select
+                    id="modal-culture"
+                    value={cultureId}
+                    onChange={(e) => setCultureId(e.target.value)}
+                  >
+                    <option value="">Choisir une culture</option>
+                    {cultures.map((culture) => (
+                      <option key={culture.id} value={culture.id}>
+                        {culture.nom}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="modal-maladie">Maladie</label>
+                  <select
+                    id="modal-maladie"
+                    value={maladieId}
+                    onChange={(e) => setMaladieId(e.target.value)}
+                  >
+                    <option value="">Choisir une maladie</option>
+                    {maladies.map((maladie) => (
+                      <option key={maladie.id} value={maladie.id}>
+                        {maladie.nom}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="modal-traitement">Traitement</label>
+                  <select
+                    id="modal-traitement"
+                    value={traitementId}
+                    onChange={(e) => setTraitementId(e.target.value)}
+                  >
+                    <option value="">Choisir un traitement</option>
+                    {traitements.map((traitement) => (
+                      <option key={traitement.id} value={traitement.id}>
+                        {traitement.nom}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="modal-date-app">Date d'application</label>
+                  <input
+                    id="modal-date-app"
+                    type="date"
+                    value={dateApplication}
+                    onChange={(e) => setDateApplication(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="modal-date-suivi">Date de suivi</label>
+                  <input
+                    id="modal-date-suivi"
+                    type="date"
+                    value={dateSuivi}
+                    onChange={(e) => setDateSuivi(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="modal-obs">Observations</label>
+                  <textarea
+                    id="modal-obs"
+                    placeholder="Remarques, conditions météorologiques..."
+                    value={observations}
+                    onChange={(e) => setObservations(e.target.value)}
+                  />
+                </div>
+
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn-cancel"
+                    onClick={handleCancelEdit}
+                  >
+                    Annuler
+                  </button>
+                  <button type="submit" className="btn-submit">
+                    Enregistrer les modifications
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

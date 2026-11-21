@@ -1,13 +1,15 @@
-
 import { useState } from "react";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
+import "./Login.css";
+
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-const navigate = useNavigate();
+    const navigate = useNavigate();
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -22,7 +24,7 @@ const navigate = useNavigate();
             localStorage.setItem("token", response.data.token);
             localStorage.setItem("user", JSON.stringify(response.data.user));
 
-navigate("/");
+            navigate("/");
         } catch (error) {
             setError(
                 error.response?.data?.message ||
@@ -34,32 +36,46 @@ navigate("/");
     };
 
     return (
-        <div className="login-container">
-            <form onSubmit={handleSubmit} className="login-form">
-                <h1>Connexion</h1>
+        <div className="login-page">
+            <div className="login-card">
+                <div className="login-header">
+                    <div className="login-logo-badge">🌱</div>
+                    <h1>Gestion Phytosanitaire</h1>
+                    <p>Connectez-vous pour accéder à votre espace</p>
+                </div>
 
-                {error && <p className="error-message">{error}</p>}
+                {error && <div className="login-error">{error}</div>}
 
-                <label>Email</label>
-                <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
+                <form onSubmit={handleSubmit} className="login-form">
+                    <div className="form-group">
+                        <label htmlFor="email">Adresse email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="nom@exemple.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <label>Mot de passe</label>
-                <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
+                    <div className="form-group">
+                        <label htmlFor="password">Mot de passe</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Connexion..." : "Se connecter"}
-                </button>
-            </form>
+                    <button type="submit" className="login-button" disabled={loading}>
+                        {loading ? "Connexion en cours..." : "Se connecter"}
+                    </button>
+                </form>
+            </div>
         </div>
     );
 }

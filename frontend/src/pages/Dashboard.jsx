@@ -37,73 +37,125 @@ function Dashboard() {
   }, []);
 
   if (loading) {
-    return <p>Chargement du tableau de bord...</p>;
+    return (
+      <div className="dashboard-loading">
+        <div className="loading-spinner"></div>
+        <p>Chargement du tableau de bord phytosanitaire...</p>
+      </div>
+    );
   }
 
   if (error) {
-    return <p role="alert">{error}</p>;
+    return (
+      <div className="dashboard-error" role="alert">
+        <span>⚠️</span> {error}
+      </div>
+    );
   }
 
   const stats = [
-    { key: "cultures", title: "Cultures", value: dashboard.total_cultures, description: "Total des cultures" },
-    { key: "maladies", title: "Maladies", value: dashboard.total_maladies, description: "Maladies recensées" },
-    { key: "traitements", title: "Traitements", value: dashboard.total_traitements, description: "Traitements enregistrés" },
-    { key: "applications", title: "Applications", value: dashboard.total_applications, description: "Applications enregistrées" },
-    { key: "alertes", title: "Alertes", value: dashboard.total_alertes, description: "Total des alertes" },
+    { key: "cultures", title: "Cultures", icon: "🌾", value: dashboard.total_cultures, description: "Parcelles suivies", color: "#16a34a" },
+    { key: "maladies", title: "Maladies", icon: "🦠", value: dashboard.total_maladies, description: "Pathologies recensées", color: "#e11d48" },
+    { key: "traitements", title: "Traitements", icon: "💊", value: dashboard.total_traitements, description: "Protocoles validés", color: "#0d9488" },
+    { key: "applications", title: "Applications", icon: "🚜", value: dashboard.total_applications, description: "Interventions enregistrées", color: "#7c3aed" },
+    { key: "alertes", title: "Alertes", icon: "⚠️", value: dashboard.total_alertes, description: "Signalements actifs", color: "#d97706" },
   ];
 
   return (
     <div className="dashboard">
       <div className="dashboard-heading">
-        <h2>Tableau de bord</h2>
-        <p>Vue générale de la gestion phytosanitaire</p>
+        <div>
+          <h2>Tableau de bord phytosanitaire</h2>
+          <p>Vue d'ensemble de la santé des cultures et des interventions agricoles</p>
+        </div>
+        <div className="heading-pill">
+          <span className="dot-pulse"></span>
+          <span>Données en temps réel</span>
+        </div>
       </div>
 
       <div className="dashboard-cards">
         {stats.map((stat) => (
           <div className={`dashboard-card ${stat.key}`} key={stat.key}>
-            <h3>{stat.title}</h3>
+            <div className="card-top">
+              <span className="card-icon">{stat.icon}</span>
+              <span className="card-tag">{stat.title}</span>
+            </div>
             <p className="card-number">{stat.value}</p>
-            <span>{stat.description}</span>
+            <span className="card-description">{stat.description}</span>
           </div>
         ))}
       </div>
 
       <div className="dashboard-recent">
         <section className="dashboard-section">
-          <h3>Applications récentes</h3>
+          <div className="section-header">
+            <div className="section-title-wrap">
+              <span className="section-icon">🚜</span>
+              <h3>Dernières applications</h3>
+            </div>
+            <span className="section-badge">{dashboard.recent_applications.length} récentes</span>
+          </div>
+
           {dashboard.recent_applications.length === 0 ? (
-            <p>Aucune application enregistrée.</p>
+            <div className="recent-empty">
+              <span>🌾</span>
+              <p>Aucune application enregistrée récemment.</p>
+            </div>
           ) : (
-            <ul>
+            <div className="recent-list">
               {dashboard.recent_applications.map((application) => (
-                <li key={application.id}>
-                  <strong>{application.culture?.nom || "Culture inconnue"}</strong>
-                  {" — "}
-                  {application.maladie?.nom || "Maladie inconnue"}
-                  {" — "}
-                  {application.traitement?.nom || "Traitement inconnu"}
-                  <span>{application.date_application}</span>
-                </li>
+                <div className="recent-item application-item" key={application.id}>
+                  <div className="item-main">
+                    <div className="item-tags">
+                      <span className="mini-badge badge-culture">
+                        🌾 {application.culture?.nom || "Culture"}
+                      </span>
+                      <span className="mini-badge badge-maladie">
+                        🦠 {application.maladie?.nom || "Maladie"}
+                      </span>
+                    </div>
+                    <span className="item-traitement">
+                      💊 {application.traitement?.nom || "Traitement appliqué"}
+                    </span>
+                  </div>
+                  <div className="item-date">
+                    📅 {application.date_application}
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
         </section>
 
         <section className="dashboard-section">
-          <h3>Alertes récentes</h3>
+          <div className="section-header">
+            <div className="section-title-wrap">
+              <span className="section-icon">⚠️</span>
+              <h3>Alertes récentes</h3>
+            </div>
+            <span className="section-badge badge-alert-count">{dashboard.recent_alertes.length} actives</span>
+          </div>
+
           {dashboard.recent_alertes.length === 0 ? (
-            <p>Aucune alerte enregistrée.</p>
+            <div className="recent-empty">
+              <span>✅</span>
+              <p>Aucune alerte sanitaire en cours.</p>
+            </div>
           ) : (
-            <ul>
+            <div className="recent-list">
               {dashboard.recent_alertes.map((alerte) => (
-                <li key={alerte.id}>
-                  <strong>{alerte.titre}</strong>
-                  <span>{alerte.date_alerte}</span>
-                  <p>{alerte.message}</p>
-                </li>
+                <div className="recent-item alerte-item" key={alerte.id}>
+                  <div className="item-main">
+                    <strong className="alerte-title">{alerte.titre}</strong>
+                    <p className="alerte-desc">{alerte.message}</p>
+                  </div>
+                  <div className="item-date alerte-date">
+                    ⏱️ {alerte.date_alerte}
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       </div>
