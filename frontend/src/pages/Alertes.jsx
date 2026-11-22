@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconAlerte, IconPlus, IconTrash, IconCheck } from '../components/Icons';
+import ConfirmModal from '../components/ConfirmModal';
 import './Alertes.css';
 
 function Alertes() {
@@ -10,11 +11,21 @@ function Alertes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Modal de confirmation de suppression moderne
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   const [cultureId, setCultureId] = useState('');
   const [maladieId, setMaladieId] = useState('');
   const [niveauUrgence, setNiveauUrgence] = useState('moyen');
   const [message, setMessage] = useState('');
   const [dateDetection, setDateDetection] = useState('');
+
+  const formatDate = (d) => {
+    if (!d) return '-';
+    return String(d).split('T')[0];
+  };
 
   const fetchData = async () => {
     try {
@@ -42,12 +53,21 @@ function Alertes() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const selectedCulture = cultures.find((c) => String(c.id) === String(cultureId));
+      const selectedMaladie = maladies.find((m) => String(m.id) === String(maladieId));
+      const titre = selectedMaladie
+        ? `Alerte ${selectedMaladie.nom}`
+        : 'Alerte Sanitaire Parcelle';
+
       await axios.post('http://localhost:8000/api/alertes', {
-        culture_id: cultureId,
-        maladie_id: maladieId,
+        titre,
+        culture_id: cultureId ? parseInt(cultureId) : null,
+        maladie_id: maladieId ? parseInt(maladieId) : null,
         niveau_urgence: niveauUrgence,
         message,
-        date_detection: dateDetection
+        date_detection: dateDetection,
+        date_alerte: dateDetection,
+        type: 'Manuelle'
       });
 
       setCultureId('');
@@ -70,13 +90,23 @@ function Alertes() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer cette alerte ?')) return;
+  const handleOpenDelete = (id) => {
+    setItemToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await axios.delete(`http://localhost:8000/api/alertes/${id}`);
+      setDeleteLoading(true);
+      await axios.delete(`http://localhost:8000/api/alertes/${itemToDelete}`);
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchData();
     } catch (err) {
       setError("Erreur lors de la suppression de l'alerte");
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -216,22 +246,37 @@ function Alertes() {
                 alertes.map((a) => {
                   let badgeBg = '#fef3c7';
                   let badgeColor = '#92400e';
-                  if (a.niveau_urgence === 'critique') {
+                  const urgence = a.niveau_urgence || 'moyen';
+                  if (urgence === 'critique') {
                     badgeBg = '#fee2e2';
                     badgeColor = '#991b1b';
-                  } else if (a.niveau_urgence === 'eleve') {
+                  } else if (urgence === 'eleve') {
                     badgeBg = '#ffedd5';
                     badgeColor = '#9a3412';
-                  } else if (a.niveau_urgence === 'faible') {
+                  } else if (urgence === 'faible') {
                     badgeBg = '#f1f5f9';
                     badgeColor = '#475569';
                   }
 
+                  const cultureNom = a.culture
+                    ? a.culture.nom
+                    : a.culture_id
+                      ? `Culture #${a.culture_id}`
+                      : 'Générale';
+
+                  const maladieNom = a.maladie
+                    ? a.maladie.nom
+                    : a.maladie_id
+                      ? `Maladie #${a.maladie_id}`
+                      : (a.titre || '-');
+
+                  const dateAffichage = formatDate(a.date_detection || a.date_alerte);
+
                   return (
-                    <tr key={a.id} style={{ opacity: a.est_lue ? 0.7 : 1 }}>
+                    <tr key={a.id} style={{ opacity: a.lue ? 0.7 : 1 }}>
                       <td>#{a.id}</td>
-                      <td><strong>{a.culture ? a.culture.nom : `Culture #${a.culture_id}`}</strong></td>
-                      <td>{a.maladie ? a.maladie.nom : `Maladie #${a.maladie_id}`}</td>
+                      <td><strong>{cultureNom}</strong></td>
+                      <td>{maladieNom}</td>
                       <td>
                         <span style={{
                           display: 'inline-block',
@@ -243,33 +288,48 @@ function Alertes() {
                           fontWeight: 600,
                           textTransform: 'uppercase'
                         }}>
-                          {a.niveau_urgence}
+                          {urgence}
                         </span>
                       </td>
                       <td>{a.message}</td>
-                      <td>{a.date_detection}</td>
+                      <td>{dateAffichage}</td>
                       <td>
                         <span style={{
-                          display: 'inline-block',
-                          padding: '3px 8px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          height: '28px',
+                          padding: '0 12px',
                           borderRadius: '6px',
                           fontSize: '12px',
                           fontWeight: 600,
-                          background: a.est_lue ? '#f1f5f9' : '#dcfce7',
-                          color: a.est_lue ? '#64748b' : '#166534'
+                          whiteSpace: 'nowrap',
+                          background: a.lue ? '#f1f5f9' : '#dcfce7',
+                          color: a.lue ? '#64748b' : '#166534',
+                          border: a.lue ? '1px solid #e2e8f0' : '1px solid #bbf7d0'
                         }}>
-                          {a.est_lue ? 'Traitée' : 'Active'}
+                          {a.lue ? 'Traitée' : 'Active'}
                         </span>
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                          {!a.est_lue && (
-                            <button onClick={() => handleMarkAsRead(a.id)} className="btn-table-action">
+                        <div className="table-actions">
+                          {!a.lue && (
+                            <button
+                              type="button"
+                              onClick={() => handleMarkAsRead(a.id)}
+                              className="btn-table-action"
+                              title="Marquer cette alerte comme résolue / traitée"
+                            >
                               <IconCheck size={14} />
                               Marquer traitée
                             </button>
                           )}
-                          <button onClick={() => handleDelete(a.id)} className="btn-table-delete">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDelete(a.id)}
+                            className="btn-table-delete"
+                            title="Supprimer cette alerte"
+                          >
                             <IconTrash size={14} />
                             Supprimer
                           </button>
@@ -283,6 +343,22 @@ function Alertes() {
           </table>
         </div>
       </div>
+
+      {/* Modal moderne de confirmation de suppression */}
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Supprimer l'alerte sanitaire"
+        message="Êtes-vous certain de vouloir supprimer cette alerte sanitaire ? Cette action retirera définitivement ce signalement du registre."
+        confirmText="Supprimer définitivement"
+        cancelText="Conserver l'alerte"
+        type="danger"
+        loading={deleteLoading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setItemToDelete(null);
+        }}
+      />
     </div>
   );
 }

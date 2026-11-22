@@ -11,42 +11,98 @@ class TraitementController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Traitement::all());
+        $traitements = Traitement::all()->map(function ($t) {
+            return [
+                'id' => $t->id,
+                'nom' => $t->nom,
+                'nom_commercial' => $t->nom,
+                'description' => $t->description,
+                'produit' => $t->produit,
+                'matiere_active' => $t->produit,
+                'dosage' => $t->dosage,
+                'dose_recommandee' => $t->dosage,
+                'delai_avant_recolte' => $t->delai_avant_recolte ?? 7,
+                'created_at' => $t->created_at ? $t->created_at->format('Y-m-d') : null,
+            ];
+        });
+
+        return response()->json($traitements);
     }
 
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'nom' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'produit' => 'required|string|max:255',
-            'dosage' => 'required|string|max:255',
+        $nom = $request->input('nom_commercial') ?? $request->input('nom');
+        $produit = $request->input('matiere_active') ?? $request->input('produit');
+        $dosage = $request->input('dose_recommandee') ?? $request->input('dosage');
+        $dar = $request->input('delai_avant_recolte') ?? 7;
+        $description = $request->input('description') ?? '';
+
+        $traitement = Traitement::create([
+            'nom' => $nom,
+            'produit' => $produit,
+            'dosage' => $dosage,
+            'delai_avant_recolte' => $dar,
+            'description' => $description,
         ]);
 
-        $traitement = Traitement::create($validated);
-
-        return response()->json($traitement, 201);
+        return response()->json([
+            'id' => $traitement->id,
+            'nom' => $traitement->nom,
+            'nom_commercial' => $traitement->nom,
+            'produit' => $traitement->produit,
+            'matiere_active' => $traitement->produit,
+            'dosage' => $traitement->dosage,
+            'dose_recommandee' => $traitement->dosage,
+            'delai_avant_recolte' => $traitement->delai_avant_recolte,
+            'description' => $traitement->description,
+        ], 201);
     }
 
     public function show(string $id): JsonResponse
     {
-        return response()->json(Traitement::findOrFail($id));
+        $t = Traitement::findOrFail($id);
+        return response()->json([
+            'id' => $t->id,
+            'nom' => $t->nom,
+            'nom_commercial' => $t->nom,
+            'produit' => $t->produit,
+            'matiere_active' => $t->produit,
+            'dosage' => $t->dosage,
+            'dose_recommandee' => $t->dosage,
+            'delai_avant_recolte' => $t->delai_avant_recolte ?? 7,
+            'description' => $t->description,
+        ]);
     }
 
     public function update(Request $request, string $id): JsonResponse
     {
         $traitement = Traitement::findOrFail($id);
 
-        $validated = $request->validate([
-            'nom' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'produit' => 'required|string|max:255',
-            'dosage' => 'required|string|max:255',
+        $nom = $request->input('nom_commercial') ?? $request->input('nom') ?? $traitement->nom;
+        $produit = $request->input('matiere_active') ?? $request->input('produit') ?? $traitement->produit;
+        $dosage = $request->input('dose_recommandee') ?? $request->input('dosage') ?? $traitement->dosage;
+        $dar = $request->input('delai_avant_recolte') ?? $traitement->delai_avant_recolte ?? 7;
+        $description = $request->input('description') ?? $traitement->description;
+
+        $traitement->update([
+            'nom' => $nom,
+            'produit' => $produit,
+            'dosage' => $dosage,
+            'delai_avant_recolte' => $dar,
+            'description' => $description,
         ]);
 
-        $traitement->update($validated);
-
-        return response()->json($traitement);
+        return response()->json([
+            'id' => $traitement->id,
+            'nom' => $traitement->nom,
+            'nom_commercial' => $traitement->nom,
+            'produit' => $traitement->produit,
+            'matiere_active' => $traitement->produit,
+            'dosage' => $traitement->dosage,
+            'dose_recommandee' => $traitement->dosage,
+            'delai_avant_recolte' => $traitement->delai_avant_recolte,
+            'description' => $traitement->description,
+        ]);
     }
 
     public function destroy(string $id): JsonResponse
@@ -54,8 +110,6 @@ class TraitementController extends Controller
         $traitement = Traitement::findOrFail($id);
         $traitement->delete();
 
-        return response()->json([
-            'message' => 'Traitement supprimé avec succès'
-        ]);
+        return response()->json(['message' => 'Traitement supprimé avec succès.']);
     }
 }

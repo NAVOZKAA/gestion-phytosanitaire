@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconTraitement, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import ConfirmModal from '../components/ConfirmModal';
 import './Traitements.css';
 
 function Traitements() {
@@ -8,10 +9,15 @@ function Traitements() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Modal de confirmation de suppression moderne
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   const [nomCommercial, setNomCommercial] = useState('');
   const [matiereActive, setMatiereActive] = useState('');
   const [doseRecommandee, setDoseRecommandee] = useState('');
-  const [delaiAvantRecolte, setDelaiAvantRecolte] = useState('');
+  const [delaiAvantRecolte, setDelaiAvantRecolte] = useState('7');
   const [editingId, setEditingId] = useState(null);
 
   const fetchTraitements = async () => {
@@ -34,26 +40,26 @@ function Traitements() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = {
+        nom: nomCommercial,
+        nom_commercial: nomCommercial,
+        produit: matiereActive,
+        matiere_active: matiereActive,
+        dosage: doseRecommandee,
+        dose_recommandee: doseRecommandee,
+        delai_avant_recolte: parseInt(delaiAvantRecolte) || 7
+      };
+
       if (editingId) {
-        await axios.put(`http://localhost:8000/api/traitements/${editingId}`, {
-          nom_commercial: nomCommercial,
-          matiere_active: matiereActive,
-          dose_recommandee: doseRecommandee,
-          delai_avant_recolte: delaiAvantRecolte
-        });
+        await axios.put(`http://localhost:8000/api/traitements/${editingId}`, payload);
       } else {
-        await axios.post('http://localhost:8000/api/traitements', {
-          nom_commercial: nomCommercial,
-          matiere_active: matiereActive,
-          dose_recommandee: doseRecommandee,
-          delai_avant_recolte: delaiAvantRecolte
-        });
+        await axios.post('http://localhost:8000/api/traitements', payload);
       }
 
       setNomCommercial('');
       setMatiereActive('');
       setDoseRecommandee('');
-      setDelaiAvantRecolte('');
+      setDelaiAvantRecolte('7');
       setEditingId(null);
       fetchTraitements();
     } catch (err) {
@@ -61,29 +67,39 @@ function Traitements() {
     }
   };
 
-  const handleEdit = (traitement) => {
-    setNomCommercial(traitement.nom_commercial);
-    setMatiereActive(traitement.matiere_active);
-    setDoseRecommandee(traitement.dose_recommandee);
-    setDelaiAvantRecolte(traitement.delai_avant_recolte);
-    setEditingId(traitement.id);
+  const handleEdit = (t) => {
+    setNomCommercial(t.nom_commercial || t.nom || '');
+    setMatiereActive(t.matiere_active || t.produit || '');
+    setDoseRecommandee(t.dose_recommandee || t.dosage || '');
+    setDelaiAvantRecolte(String(t.delai_avant_recolte || 7));
+    setEditingId(t.id);
   };
 
   const handleCancel = () => {
     setNomCommercial('');
     setMatiereActive('');
     setDoseRecommandee('');
-    setDelaiAvantRecolte('');
+    setDelaiAvantRecolte('7');
     setEditingId(null);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer ce traitement ?')) return;
+  const handleOpenDelete = (id) => {
+    setItemToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await axios.delete(`http://localhost:8000/api/traitements/${id}`);
+      setDeleteLoading(true);
+      await axios.delete(`http://localhost:8000/api/traitements/${itemToDelete}`);
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchTraitements();
     } catch (err) {
       setError('Erreur lors de la suppression du traitement');
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -119,7 +135,7 @@ function Traitements() {
             <label>Nom commercial</label>
             <input
               type="text"
-              placeholder="Ex: Cuprofix Ultra"
+              placeholder="Ex: Cuprofix Ultra 30"
               value={nomCommercial}
               onChange={(e) => setNomCommercial(e.target.value)}
               required
@@ -139,14 +155,14 @@ function Traitements() {
             <label>Dose recommandée</label>
             <input
               type="text"
-              placeholder="Ex: 2.5 L/ha ou 300 g/hl"
+              placeholder="Ex: 2.5 kg/ha"
               value={doseRecommandee}
               onChange={(e) => setDoseRecommandee(e.target.value)}
               required
             />
           </div>
           <div className="form-field">
-            <label>Délai avant récolte (jours)</label>
+            <label>Délai avant récolte (DAR en jours)</label>
             <input
               type="number"
               placeholder="Ex: 14"
@@ -191,39 +207,46 @@ function Traitements() {
                   </td>
                 </tr>
               ) : (
-                traitements.map((t) => (
-                  <tr key={t.id}>
-                    <td>#{t.id}</td>
-                    <td><strong>{t.nom_commercial}</strong></td>
-                    <td>{t.matiere_active}</td>
-                    <td>{t.dose_recommandee}</td>
-                    <td>
-                      <span style={{
-                        display: 'inline-block',
-                        background: '#eff6ff',
-                        color: '#1d4ed8',
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        fontWeight: 600,
-                        fontSize: '12px'
-                      }}>
-                        {t.delai_avant_recolte} jours
-                      </span>
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                        <button onClick={() => handleEdit(t)} className="btn-table-edit">
-                          <IconEdit size={14} />
-                          Modifier
-                        </button>
-                        <button onClick={() => handleDelete(t.id)} className="btn-table-delete">
-                          <IconTrash size={14} />
-                          Supprimer
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                traitements.map((t) => {
+                  const nomAff = t.nom_commercial || t.nom || '-';
+                  const matAff = t.matiere_active || t.produit || '-';
+                  const doseAff = t.dose_recommandee || t.dosage || '-';
+                  const darAff = t.delai_avant_recolte ?? 7;
+
+                  return (
+                    <tr key={t.id}>
+                      <td>#{t.id}</td>
+                      <td><strong>{nomAff}</strong></td>
+                      <td>{matAff}</td>
+                      <td>{doseAff}</td>
+                      <td>
+                        <span style={{
+                          display: 'inline-block',
+                          background: '#eff6ff',
+                          color: '#1d4ed8',
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          fontWeight: 600,
+                          fontSize: '12px'
+                        }}>
+                          {darAff} jours
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                          <button onClick={() => handleEdit(t)} className="btn-table-edit">
+                            <IconEdit size={14} />
+                            Modifier
+                          </button>
+                          <button type="button" onClick={() => handleOpenDelete(t.id)} className="btn-table-delete">
+                            <IconTrash size={14} />
+                            Supprimer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -294,6 +317,21 @@ function Traitements() {
           </div>
         </div>
       )}
+      {/* Modal moderne de confirmation de suppression */}
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Supprimer ce produit homologué"
+        message="Êtes-vous certain de vouloir supprimer cette solution de traitement du catalogue ? Les applications associées pourraient être impactées."
+        confirmText="Supprimer définitivement"
+        cancelText="Conserver le produit"
+        type="danger"
+        loading={deleteLoading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setItemToDelete(null);
+        }}
+      />
     </div>
   );
 }

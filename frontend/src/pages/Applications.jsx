@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconApplication, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import ConfirmModal from '../components/ConfirmModal';
 import './Applications.css';
 
 function Applications({ applications, setApplications }) {
@@ -9,12 +10,22 @@ function Applications({ applications, setApplications }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Modal de confirmation de suppression moderne
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   const [cultureId, setCultureId] = useState('');
   const [traitementId, setTraitementId] = useState('');
   const [dateApplication, setDateApplication] = useState('');
   const [doseReelle, setDoseReelle] = useState('');
   const [remarques, setRemarques] = useState('');
   const [editingId, setEditingId] = useState(null);
+
+  const formatDate = (d) => {
+    if (!d) return '-';
+    return String(d).split('T')[0];
+  };
 
   const fetchData = async () => {
     try {
@@ -42,22 +53,19 @@ function Applications({ applications, setApplications }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = {
+        culture_id: cultureId,
+        traitement_id: traitementId,
+        date_application: dateApplication,
+        dose_reelle: doseReelle,
+        remarques: remarques,
+        observations: remarques
+      };
+
       if (editingId) {
-        await axios.put(`http://localhost:8000/api/applications/${editingId}`, {
-          culture_id: cultureId,
-          traitement_id: traitementId,
-          date_application: dateApplication,
-          dose_reelle: doseReelle,
-          remarques: remarques
-        });
+        await axios.put(`http://localhost:8000/api/applications/${editingId}`, payload);
       } else {
-        await axios.post('http://localhost:8000/api/applications', {
-          culture_id: cultureId,
-          traitement_id: traitementId,
-          date_application: dateApplication,
-          dose_reelle: doseReelle,
-          remarques: remarques
-        });
+        await axios.post('http://localhost:8000/api/applications', payload);
       }
 
       setCultureId('');
@@ -75,9 +83,9 @@ function Applications({ applications, setApplications }) {
   const handleEdit = (app) => {
     setCultureId(app.culture_id);
     setTraitementId(app.traitement_id);
-    setDateApplication(app.date_application);
-    setDoseReelle(app.dose_reelle);
-    setRemarques(app.remarques || '');
+    setDateApplication(formatDate(app.date_application));
+    setDoseReelle(app.dose_reelle || (app.traitement?.dosage || ''));
+    setRemarques(app.remarques || app.observations || '');
     setEditingId(app.id);
   };
 
@@ -90,13 +98,23 @@ function Applications({ applications, setApplications }) {
     setEditingId(null);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer cette intervention ?')) return;
+  const handleOpenDelete = (id) => {
+    setItemToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await axios.delete(`http://localhost:8000/api/applications/${id}`);
+      setDeleteLoading(true);
+      await axios.delete(`http://localhost:8000/api/applications/${itemToDelete}`);
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchData();
     } catch (err) {
       setError("Erreur lors de la suppression de l'application");
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -154,7 +172,7 @@ function Applications({ applications, setApplications }) {
               <option value="">Sélectionner un produit</option>
               {traitements.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.nom_commercial}
+                  {t.nom_commercial || t.nom} ({t.matiere_active || t.produit})
                 </option>
               ))}
             </select>
@@ -228,28 +246,35 @@ function Applications({ applications, setApplications }) {
                   </td>
                 </tr>
               ) : (
-                applications.map((a) => (
-                  <tr key={a.id}>
-                    <td>#{a.id}</td>
-                    <td><strong>{a.culture ? a.culture.nom : `Culture #${a.culture_id}`}</strong></td>
-                    <td>{a.traitement ? a.traitement.nom_commercial : `Traitement #${a.traitement_id}`}</td>
-                    <td>{a.date_application}</td>
-                    <td>{a.dose_reelle}</td>
-                    <td>{a.remarques || '-'}</td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                        <button onClick={() => handleEdit(a)} className="btn-table-edit">
-                          <IconEdit size={14} />
-                          Modifier
-                        </button>
-                        <button onClick={() => handleDelete(a.id)} className="btn-table-delete">
-                          <IconTrash size={14} />
-                          Supprimer
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                applications.map((a) => {
+                  const cultureNom = a.culture ? a.culture.nom : `Culture #${a.culture_id}`;
+                  const traitementNom = a.traitement ? (a.traitement.nom_commercial || a.traitement.nom) : `Traitement #${a.traitement_id}`;
+                  const dateAff = formatDate(a.date_application);
+                  const obsAff = a.observations || a.remarques || '-';
+
+                  return (
+                    <tr key={a.id}>
+                      <td>#{a.id}</td>
+                      <td><strong>{cultureNom}</strong></td>
+                      <td>{traitementNom}</td>
+                      <td>{dateAff}</td>
+                      <td>{a.dose_reelle || (a.traitement?.dosage || '-')}</td>
+                      <td>{obsAff}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                          <button onClick={() => handleEdit(a)} className="btn-table-edit">
+                            <IconEdit size={14} />
+                            Modifier
+                          </button>
+                          <button type="button" onClick={() => handleOpenDelete(a.id)} className="btn-table-delete">
+                            <IconTrash size={14} />
+                            Supprimer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -295,7 +320,7 @@ function Applications({ applications, setApplications }) {
                     <option value="">Sélectionner un produit</option>
                     {traitements.map((t) => (
                       <option key={t.id} value={t.id}>
-                        {t.nom_commercial}
+                        {t.nom_commercial || t.nom}
                       </option>
                     ))}
                   </select>
@@ -310,7 +335,7 @@ function Applications({ applications, setApplications }) {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Dose réelle appliquée</label>
+                  <label>Dose réelle appliquée (L/ha ou kg/ha)</label>
                   <input
                     type="text"
                     value={doseReelle}
@@ -340,6 +365,21 @@ function Applications({ applications, setApplications }) {
           </div>
         </div>
       )}
+      {/* Modal moderne de confirmation de suppression */}
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Supprimer cette application"
+        message="Êtes-vous certain de vouloir supprimer cette intervention phytosanitaire ? Cette action retirera définitivement cette application du registre des traitements."
+        confirmText="Supprimer définitivement"
+        cancelText="Conserver l'intervention"
+        type="danger"
+        loading={deleteLoading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setItemToDelete(null);
+        }}
+      />
     </div>
   );
 }

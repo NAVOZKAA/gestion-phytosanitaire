@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ApplicationTraitement extends Model
 {
@@ -15,7 +16,14 @@ class ApplicationTraitement extends Model
         'date_application',
         'date_suivi',
         'observations',
-        'resultat'
+        'resultat',
+        'controle_valide',
+    ];
+
+    protected $casts = [
+        'date_application' => 'date',
+        'date_suivi' => 'date',
+        'controle_valide' => 'boolean',
     ];
 
     public function culture(): BelongsTo
@@ -36,5 +44,10 @@ class ApplicationTraitement extends Model
     public function utilisateur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'utilisateur_id');
+    }
+
+    public function alertes(): HasMany
+    {
+        return $this->hasMany(Alerte::class);
     }
 }

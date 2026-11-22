@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconMaladie, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import ConfirmModal from '../components/ConfirmModal';
 import './Maladies.css';
 
 function Maladies() {
   const [maladies, setMaladies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Modal de confirmation de suppression moderne
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const [nom, setNom] = useState('');
   const [description, setDescription] = useState('');
@@ -71,13 +77,23 @@ function Maladies() {
     setEditingId(null);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer cette maladie ?')) return;
+  const handleOpenDelete = (id) => {
+    setItemToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await axios.delete(`http://localhost:8000/api/maladies/${id}`);
+      setDeleteLoading(true);
+      await axios.delete(`http://localhost:8000/api/maladies/${itemToDelete}`);
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchMaladies();
     } catch (err) {
       setError('Erreur lors de la suppression de la maladie');
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -184,7 +200,7 @@ function Maladies() {
                           <IconEdit size={14} />
                           Modifier
                         </button>
-                        <button onClick={() => handleDelete(m.id)} className="btn-table-delete">
+                        <button type="button" onClick={() => handleOpenDelete(m.id)} className="btn-table-delete">
                           <IconTrash size={14} />
                           Supprimer
                         </button>
@@ -253,6 +269,21 @@ function Maladies() {
           </div>
         </div>
       )}
+      {/* Modal moderne de confirmation de suppression */}
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Supprimer cette maladie"
+        message="Êtes-vous certain de vouloir supprimer cette pathologie du répertoire ? Les alertes associées pourraient être affectées."
+        confirmText="Supprimer définitivement"
+        cancelText="Conserver la pathologie"
+        type="danger"
+        loading={deleteLoading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setItemToDelete(null);
+        }}
+      />
     </div>
   );
 }

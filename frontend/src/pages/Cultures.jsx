@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconCulture, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import ConfirmModal from '../components/ConfirmModal';
 import './Cultures.css';
 
 function Cultures() {
   const [cultures, setCultures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Modal de confirmation de suppression moderne
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const [nom, setNom] = useState('');
   const [type, setType] = useState('');
@@ -77,13 +83,23 @@ function Cultures() {
     setEditingId(null);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer cette culture ?')) return;
+  const handleOpenDelete = (id) => {
+    setItemToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await axios.delete(`http://localhost:8000/api/cultures/${id}`);
+      setDeleteLoading(true);
+      await axios.delete(`http://localhost:8000/api/cultures/${itemToDelete}`);
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchCultures();
     } catch (err) {
       setError('Erreur lors de la suppression de la culture');
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -204,7 +220,7 @@ function Cultures() {
                           <IconEdit size={14} />
                           Modifier
                         </button>
-                        <button onClick={() => handleDelete(c.id)} className="btn-table-delete">
+                        <button type="button" onClick={() => handleOpenDelete(c.id)} className="btn-table-delete">
                           <IconTrash size={14} />
                           Supprimer
                         </button>
@@ -283,6 +299,21 @@ function Cultures() {
           </div>
         </div>
       )}
+      {/* Modal moderne de confirmation de suppression */}
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Supprimer cette culture / parcelle"
+        message="Êtes-vous certain de vouloir supprimer cette culture ? Toutes les parcelles et historiques associés seront également retirés."
+        confirmText="Supprimer définitivement"
+        cancelText="Conserver la culture"
+        type="danger"
+        loading={deleteLoading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setItemToDelete(null);
+        }}
+      />
     </div>
   );
 }

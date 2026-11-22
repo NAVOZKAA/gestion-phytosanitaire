@@ -276,7 +276,9 @@ input, button, select, textarea {
 .table-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .btn-table-edit,
@@ -284,19 +286,25 @@ input, button, select, textarea {
 .btn-table-action {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
   transition: all 0.2s ease;
+  white-space: nowrap;
+  box-sizing: border-box;
+  line-height: 1;
 }
 
 .btn-table-edit {
-  background-color: #f1f5f9;
+  background-color: #f8fafc;
   color: #334155;
+  border-color: #e2e8f0;
 }
 
 .btn-table-edit:hover {
@@ -307,20 +315,25 @@ input, button, select, textarea {
 .btn-table-delete {
   background-color: #fef2f2;
   color: #b91c1c;
+  border-color: #fecaca;
 }
 
 .btn-table-delete:hover {
-  background-color: #fee2e2;
-  color: #991b1b;
+  background-color: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
 }
 
 .btn-table-action {
   background-color: #ecfdf5;
   color: #065f46;
+  border-color: #a7f3d0;
 }
 
 .btn-table-action:hover {
-  background-color: #d1fae5;
+  background-color: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
 }
 
 .modal-overlay {

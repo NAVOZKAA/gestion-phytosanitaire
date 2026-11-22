@@ -25,6 +25,12 @@ function Historiques() {
     fetchHistoriques();
   }, []);
 
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    // Éliminer le format ISO 2026-11-18T00:00:00.000000Z
+    return dateStr.split('T')[0];
+  };
+
   if (loading) {
     return (
       <div className="page-loading">
@@ -63,45 +69,72 @@ function Historiques() {
                 <th>Superficie</th>
                 <th>Traitement appliqué</th>
                 <th>Matière active</th>
-                <th>Dose réelle</th>
+                <th>Dose recommandée</th>
                 <th>DAR (jours)</th>
+                <th>Statut du contrôle</th>
                 <th>Observations</th>
               </tr>
             </thead>
             <tbody>
               {applications.length === 0 ? (
                 <tr>
-                  <td colSpan="10" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="11" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
                     Aucune entrée dans le registre pour le moment.
                   </td>
                 </tr>
               ) : (
-                applications.map((app) => (
-                  <tr key={app.id}>
-                    <td>#{app.id}</td>
-                    <td>{app.date_application}</td>
-                    <td><strong>{app.culture ? app.culture.nom : '-'}</strong></td>
-                    <td>{app.culture ? app.culture.type : '-'}</td>
-                    <td>{app.culture ? `${app.culture.surface} ha` : '-'}</td>
-                    <td><strong>{app.traitement ? app.traitement.nom_commercial : '-'}</strong></td>
-                    <td>{app.traitement ? app.traitement.matiere_active : '-'}</td>
-                    <td>{app.dose_reelle}</td>
-                    <td>
-                      <span style={{
-                        display: 'inline-block',
-                        background: '#eff6ff',
-                        color: '#1d4ed8',
-                        padding: '3px 8px',
-                        borderRadius: '6px',
-                        fontWeight: 600,
-                        fontSize: '12px'
-                      }}>
-                        {app.traitement ? `${app.traitement.delai_avant_recolte} j` : '-'}
-                      </span>
-                    </td>
-                    <td>{app.remarques || '-'}</td>
-                  </tr>
-                ))
+                applications.map((app) => {
+                  const dateAff = formatDate(app.date_application);
+                  const cultureNom = app.culture?.nom || '-';
+                  const cultureType = app.culture?.type || '-';
+                  const cultureSurface = app.culture?.superficie || app.culture?.surface || '-';
+                  const trtNom = app.traitement?.nom_commercial || app.traitement?.nom || '-';
+                  const trtMatiere = app.traitement?.matiere_active || app.traitement?.produit || '-';
+                  const trtDose = app.dose_reelle || app.traitement?.dose_recommandee || app.traitement?.dosage || '-';
+                  const trtDar = app.traitement?.delai_avant_recolte ?? 7;
+                  const obs = app.observations || app.remarques || '-';
+
+                  return (
+                    <tr key={app.id}>
+                      <td>#{app.id}</td>
+                      <td>{dateAff}</td>
+                      <td><strong>{cultureNom}</strong></td>
+                      <td>{cultureType}</td>
+                      <td>{cultureSurface !== '-' ? `${cultureSurface} ha` : '-'}</td>
+                      <td><strong>{trtNom}</strong></td>
+                      <td>{trtMatiere}</td>
+                      <td>{trtDose}</td>
+                      <td>
+                        <span style={{
+                          display: 'inline-block',
+                          background: '#eff6ff',
+                          color: '#1d4ed8',
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          fontWeight: 600,
+                          fontSize: '12px'
+                        }}>
+                          {trtDar} j
+                        </span>
+                      </td>
+                      <td>
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          background: app.controle_valide ? '#dcfce7' : '#fef3c7',
+                          color: app.controle_valide ? '#15803d' : '#b45309'
+                        }}>
+                          {app.controle_valide ? (app.resultat || 'Validé') : 'En attente DAR'}
+                        </span>
+                      </td>
+                      <td>{obs}</td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

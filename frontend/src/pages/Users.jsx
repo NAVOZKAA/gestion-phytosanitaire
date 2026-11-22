@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconUsers, IconPlus, IconEdit, IconTrash, IconClose, IconCheck, IconShield } from '../components/Icons';
+import ConfirmModal from '../components/ConfirmModal';
 import './Users.css';
 
 function Users() {
@@ -8,6 +9,11 @@ function Users() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+
+  // Modal de confirmation de suppression moderne
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -91,16 +97,26 @@ function Users() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer cet utilisateur ?')) return;
+  const handleOpenDelete = (id) => {
+    setItemToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
     setError(null);
     setSuccess(null);
     try {
-      await axios.delete(`http://localhost:8000/api/users/${id}`);
+      setDeleteLoading(true);
+      await axios.delete(`http://localhost:8000/api/users/${itemToDelete}`);
       setSuccess('Utilisateur supprimé avec succès.');
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchUsers();
     } catch (err) {
       setError(err.response?.data?.message || 'Erreur lors de la suppression.');
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -214,7 +230,7 @@ function Users() {
                     <IconEdit size={14} />
                     Modifier
                   </button>
-                  <button className="btn-table-delete" onClick={() => handleDelete(u.id)}>
+                  <button className="btn-table-delete" onClick={() => handleOpenDelete(u.id)}>
                     <IconTrash size={14} />
                     Supprimer
                   </button>
@@ -290,6 +306,21 @@ function Users() {
           </div>
         </div>
       )}
+      {/* Modal moderne de confirmation de suppression */}
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Supprimer l'accès utilisateur"
+        message="Êtes-vous certain de vouloir supprimer cet utilisateur de la plateforme ? Il ne pourra plus se connecter."
+        confirmText="Supprimer définitivement"
+        cancelText="Conserver l'utilisateur"
+        type="danger"
+        loading={deleteLoading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setItemToDelete(null);
+        }}
+      />
     </div>
   );
 }

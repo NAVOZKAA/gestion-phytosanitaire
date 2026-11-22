@@ -8,14 +8,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Alerte extends Model
 {
     protected $fillable = [
+        'culture_id',
+        'maladie_id',
         'titre',
         'message',
         'type',
+        'niveau_urgence',
         'date_alerte',
         'lue',
         'application_traitement_id',
         'utilisateur_id'
     ];
+
+    public function culture(): BelongsTo
+    {
+        return $this->belongsTo(Culture::class);
+    }
+
+    public function maladie(): BelongsTo
+    {
+        return $this->belongsTo(Maladie::class);
+    }
 
     public function applicationTraitement(): BelongsTo
     {

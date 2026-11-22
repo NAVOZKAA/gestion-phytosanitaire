@@ -190,6 +190,33 @@
     text-align: right;
     padding-right: 24px !important;
     white-space: nowrap;
+    vertical-align: middle;
+}
+
+.table-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: nowrap;
+    vertical-align: middle;
+}
+
+.btn-table-action,
+.btn-table-delete,
+.btn-table-edit {
+    height: 32px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 12px !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
 }
 
 .btn-mark-read {

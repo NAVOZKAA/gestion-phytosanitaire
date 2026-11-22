@@ -2,10 +2,16 @@ import React from 'react';
 
 export const IconDashboard = ({ size = 18, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="3" width="7" height="9" rx="1" />
-    <rect x="14" y="3" width="7" height="5" rx="1" />
-    <rect x="14" y="12" width="7" height="9" rx="1" />
-    <rect x="3" y="16" width="7" height="5" rx="1" />
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+);
+
+export const IconParcelle = ({ size = 18, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M3 9h18" />
+    <path d="M9 21V9" />
   </svg>
 );
 
@@ -15,6 +21,18 @@ export const IconCulture = ({ size = 18, color = "currentColor" }) => (
     <path d="M12 2v18" />
     <path d="M12 11c3.5 0 6-2.5 6-6" />
     <path d="M12 16c-3.5 0-6-2.5-6-6" />
+  </svg>
+);
+
+export const IconSpray = ({ size = 18, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 2h4" />
+    <path d="M12 2v4" />
+    <rect x="8" y="6" width="8" height="3" rx="1" />
+    <path d="M9 9v11a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V9" />
+    <path d="M6 12h2" />
+    <path d="M5 15h3" />
+    <path d="M6 18h2" />
   </svg>
 );
 
@@ -34,10 +52,9 @@ export const IconMaladie = ({ size = 18, color = "currentColor" }) => (
 
 export const IconTraitement = ({ size = 18, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="6" y="3" width="12" height="18" rx="3" />
-    <line x1="6" y1="8" x2="18" y2="8" />
-    <line x1="12" y1="11" x2="12" y2="17" />
-    <line x1="9" y1="14" x2="15" y2="14" />
+    <path d="M10 2v7.31a2 2 0 0 1-.5 1.34L3.29 18.5a2 2 0 0 0 1.5 3.5h14.42a2 2 0 0 0 1.49-3.5L14.5 10.65a2 2 0 0 1-.5-1.34V2" />
+    <path d="M8.5 2h7" />
+    <path d="M7 16h10" />
   </svg>
 );
 
@@ -51,17 +68,16 @@ export const IconApplication = ({ size = 18, color = "currentColor" }) => (
 
 export const IconHistorique = ({ size = 18, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <line x1="18" y1="20" x2="18" y2="10" />
+    <line x1="12" y1="20" x2="12" y2="4" />
+    <line x1="6" y1="20" x2="6" y2="14" />
   </svg>
 );
 
 export const IconAlerte = ({ size = 18, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m10.29 3.86-8.6 14.88A2 2 0 0 0 3.42 21h17.16a2 2 0 0 0 1.73-2.26l-8.6-14.88a2 2 0 0 0-3.42 0z" />
-    <line x1="12" y1="9" x2="12" y2="13" />
-    <line x1="12" y1="17" x2="12.01" y2="17" />
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
   </svg>
 );
 
@@ -82,13 +98,24 @@ export const IconLogout = ({ size = 18, color = "currentColor" }) => (
   </svg>
 );
 
-export const IconLogo = ({ size = 22, color = "currentColor" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M7 20h10" />
-    <path d="M10 20c0-4.5 1.5-8 5-11" />
-    <path d="M12 20V4" />
-    <path d="M12 4c3 0 7 2 7 6a6 6 0 0 1-6 6" />
-    <path d="M12 9C9 9 5 11 5 15a6 6 0 0 0 7 5" />
+export const IconLogo = ({ size = 32, color = "#22c55e" }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M6 26C6 26 8 10 22 6C22 6 23 16 14 22C11 24 8 25 6 26Z" fill="#15803d" />
+    <path d="M15 25C15 25 18 14 28 11C28 11 28.5 19 21 23C19 24 16.5 24.8 15 25Z" fill="#22c55e" />
+  </svg>
+);
+
+export const IconSearch = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+export const IconBell = ({ size = 18, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
   </svg>
 );
 
@@ -141,3 +168,30 @@ export const IconShield = ({ size = 16, color = "currentColor" }) => (
   </svg>
 );
 
+export const IconLeaf = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+  </svg>
+);
+
+export const IconArrowUp = ({ size = 12, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5" />
+    <polyline points="5 12 12 5 19 12" />
+  </svg>
+);
+
+export const IconMap = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+    <line x1="8" y1="2" x2="8" y2="18" />
+    <line x1="16" y1="6" x2="16" y2="22" />
+  </svg>
+);
+
+export const IconChevronRight = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="9 18 15 12 9 6" />
+  </svg>
+);

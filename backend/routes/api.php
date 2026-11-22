@@ -22,6 +22,7 @@ Route::apiResource('traitements', TraitementController::class);
 
 // Applications des traitements
 Route::apiResource('applications', ApplicationTraitementController::class);
+Route::patch('/applications/{id}/valider-controle', [ApplicationTraitementController::class, 'validerControle']);
 
 // Alertes
 Route::apiResource('alertes', AlerteController::class);
