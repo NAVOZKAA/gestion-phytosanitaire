@@ -94,6 +94,31 @@ function Historiques() {
                   const trtDar = app.traitement?.delai_avant_recolte ?? 7;
                   const obs = app.observations || app.remarques || '-';
 
+                  let statusBadgeText = 'En attente DAR';
+                  let statusBadgeBg = '#fef3c7';
+                  let statusBadgeColor = '#b45309';
+
+                  if (app.controle_valide) {
+                    statusBadgeText = app.resultat ? `Validé (${app.resultat})` : 'Validé';
+                    statusBadgeBg = app.resultat === 'inefficace' ? '#fee2e2' : '#dcfce7';
+                    statusBadgeColor = app.resultat === 'inefficace' ? '#991b1b' : '#15803d';
+                  } else if (dateAff !== '-') {
+                    const dueDate = new Date(`${dateAff}T00:00:00`);
+                    dueDate.setDate(dueDate.getDate() + trtDar);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                    if (diffDays <= 0) {
+                      statusBadgeText = 'À contrôler (DAR échu)';
+                      statusBadgeBg = '#fef3c7';
+                      statusBadgeColor = '#b45309';
+                    } else {
+                      statusBadgeText = `DAR en cours (${diffDays}j)`;
+                      statusBadgeBg = '#eff6ff';
+                      statusBadgeColor = '#1d4ed8';
+                    }
+                  }
+
                   return (
                     <tr key={app.id}>
                       <td>#{app.id}</td>
@@ -125,10 +150,10 @@ function Historiques() {
                           fontSize: '11px',
                           fontWeight: 700,
                           textTransform: 'uppercase',
-                          background: app.controle_valide ? '#dcfce7' : '#fef3c7',
-                          color: app.controle_valide ? '#15803d' : '#b45309'
+                          background: statusBadgeBg,
+                          color: statusBadgeColor
                         }}>
-                          {app.controle_valide ? (app.resultat || 'Validé') : 'En attente DAR'}
+                          {statusBadgeText}
                         </span>
                       </td>
                       <td>{obs}</td>

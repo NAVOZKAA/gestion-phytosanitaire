@@ -1,223 +1,482 @@
-.login-container {
+/* =========================================================
+   GESTION PHYTOSANITAIRE - DESIGN DE CONNEXION ÉPURÉ
+   Inspiré directement de la maquette fournie :
+   - Panneau gauche bleu nuit organique avec vague SVG & liseré vert
+   - Agronome & drone agricole à l'échelle idéale (pas de sur-zoom)
+   - Panneau droit blanc épuré, sans surcharge de rectangles
+   ========================================================= */
+
+.login-page-container {
   min-height: 100vh;
+  width: 100%;
+  display: flex;
+  background-color: #ffffff;
+  font-family: inherit;
+  color: #0f172a;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------
+   PANNEAU GAUCHE : BLEU NUIT, VAGUE SVG, ILLUSTRATION DRONE
+   --------------------------------------------------------- */
+.login-left-pane {
+  flex: 1.15;
+  background-color: #091830;
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+
+/* Vague SVG de séparation avec liseré vert */
+.login-wave-divider {
+  position: absolute;
+  top: 0;
+  right: -138px;
+  width: 140px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(4px 0 10px rgba(0, 0, 0, 0.12));
+}
+
+.left-pane-inner {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 100vh;
+  padding: 44px 56px;
+  max-width: 580px;
+  box-sizing: border-box;
+}
+
+/* En-tête : Logo et Nom de marque */
+.left-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.left-brand-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-bold {
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+
+.brand-green {
+  font-size: 19px;
+  font-weight: 800;
+  color: #84cc16;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+
+/* Titre principal & Slogan */
+.left-hero-text {
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+.hero-headline {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  margin: 0 0 14px 0;
+  letter-spacing: -0.5px;
+}
+
+.hero-headline-green {
+  color: #84cc16;
+}
+
+.hero-subline {
+  font-size: 14.5px;
+  color: #94a3b8;
+  line-height: 1.6;
+  max-width: 440px;
+  margin: 0;
+}
+
+/* Illustration agronomique : taille maîtrisée et zoom équilibré */
+.left-illustration-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0d1b15 0%, #152920 100%);
-  padding: 24px;
-}
-
-.login-card {
+  margin: 12px 0 20px 0;
   width: 100%;
-  max-width: 460px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-  padding: 36px 32px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.login-header {
+.left-illustration-img {
+  max-width: 390px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.4));
+  transition: transform 0.3s ease;
+}
+
+.left-illustration-img:hover {
+  transform: translateY(-3px);
+}
+
+/* 3 caractéristiques en bas du panneau gauche */
+.left-footer-features {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------
+   PANNEAU DROIT : FORMULAIRE ÉPURÉ, FOND BLANC, SANS RECTANGLES
+   --------------------------------------------------------- */
+.login-right-pane {
+  flex: 1;
+  background-color: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  padding: 40px 60px;
+  box-sizing: border-box;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Sélecteur de langue en haut à droite */
+.login-top-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  z-index: 2;
+}
+
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-pill:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.lang-code {
+  color: #1e293b;
+}
+
+/* Conteneur de formulaire centré */
+.login-form-center {
+  width: 100%;
+  max-width: 410px;
+  margin: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.login-card-header {
   text-align: center;
   margin-bottom: 24px;
 }
 
-.login-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 999px;
-  margin-bottom: 16px;
+.brand-leaf-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
 }
 
-.login-brand-name {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #14532d;
-  letter-spacing: -0.01em;
-}
-
-.login-header h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 6px;
+.login-main-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #091830;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.5px;
 }
 
 .login-subtitle {
-  font-size: 0.84rem;
+  font-size: 14px;
   color: #64748b;
-  line-height: 1.4;
+  margin: 0;
 }
 
-.login-error-message {
+/* Alerte d'erreur */
+.login-error-alert {
   background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font-size: 0.84rem;
-  margin-bottom: 18px;
+  border: 1.5px solid #fecaca;
+  color: #dc2626;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  margin-bottom: 20px;
+  font-weight: 500;
+  animation: fadeIn 0.2s ease-in-out;
 }
 
-.login-success-message {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font-size: 0.84rem;
-  margin-bottom: 18px;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
+/* Formulaire & Champs */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
-.login-form .form-group {
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-align: left;
-}
-
-.login-form label {
-  font-size: 0.82rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: #334155;
+  color: #091830;
+  margin-bottom: 8px;
 }
 
-.login-form input {
-  padding: 11px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-family: inherit;
+.input-field-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.input-field-icon {
+  position: absolute;
+  left: 15px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  color: #94a3b8;
+}
+
+.input-field-wrapper input {
+  width: 100%;
+  height: 48px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0 16px 0 44px;
+  font-size: 14px;
   color: #0f172a;
-  background: #fafaf8;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.login-form input:focus {
-  border-color: #16a34a;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+  transition: all 0.2s ease;
+  outline: none;
+  box-sizing: border-box;
 }
 
-.login-submit-btn {
-  background: #16a34a;
-  color: #ffffff;
+.input-field-wrapper input::placeholder {
+  color: #94a3b8;
+}
+
+.input-field-wrapper input:focus {
+  border-color: #84cc16;
+  box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.18);
+}
+
+.input-eye-toggle {
+  position: absolute;
+  right: 12px;
+  background: none;
   border: none;
-  padding: 12px;
-  border-radius: 6px;
-  font-size: 0.92rem;
-  font-weight: 600;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: 6px;
+  color: #94a3b8;
+  transition: color 0.2s;
+}
+
+.input-eye-toggle:hover {
+  color: #1e293b;
+}
+
+/* Bouton Principal Vert Vif */
+.btn-login-submit {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: #84cc16;
+  color: #091830;
+  font-weight: 700;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   margin-top: 6px;
-  transition: background 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.login-submit-btn:hover:not(:disabled) {
-  background: #15803d;
+.btn-login-submit:hover:not(:disabled) {
+  background: #73be0a;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(132, 204, 22, 0.32);
 }
 
-.login-submit-btn:disabled {
-  opacity: 0.7;
+.btn-login-submit:disabled {
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
-.login-mode-switch {
-  margin-top: 18px;
-  text-align: center;
-  font-size: 0.84rem;
-  color: #64748b;
+/* Séparateur "Ou" */
+.login-divider-row {
+  display: flex;
+  align-items: center;
+  margin: 18px 0;
 }
 
-.link-btn {
-  background: none;
-  border: none;
-  color: #16a34a;
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background-color: #e2e8f0;
+}
+
+.divider-text {
+  padding: 0 14px;
+  font-size: 12.5px;
+  color: #94a3b8;
   font-weight: 600;
+}
+
+/* Bouton Secondaire : Accès Rapide */
+.btn-login-secondary {
+  width: 100%;
+  height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #091830;
+  font-weight: 600;
+  font-size: 14px;
   cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-  font-size: inherit;
-}
-
-.link-btn:hover {
-  color: #15803d;
-}
-
-.login-credentials-panel {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px dashed #e2e8f0;
-}
-
-.creds-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
-  margin-bottom: 10px;
-}
-
-.creds-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.creds-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  cursor: pointer;
+  justify-content: center;
+  gap: 10px;
   transition: all 0.2s ease;
 }
 
-.creds-item:hover {
-  background: #f1f5f9;
+.btn-login-secondary:hover {
+  background: #f8fafc;
   border-color: #cbd5e1;
 }
 
-.creds-role {
-  font-weight: 600;
-  color: #0f172a;
+/* Lien discret pour basculer de rôle */
+.demo-toggle-hint {
+  text-align: center;
+  margin-top: 10px;
 }
 
-.creds-detail {
-  font-family: monospace;
+.btn-subtle-switch {
+  background: none;
+  border: none;
   color: #64748b;
-  font-size: 0.76rem;
-}
-
-.btn-use-creds {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  padding: 3px 8px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #334155;
+  font-size: 12px;
+  text-decoration: underline;
   cursor: pointer;
+  transition: color 0.2s;
+  padding: 4px;
 }
 
-.btn-use-creds:hover {
-  background: #e2e8f0;
+.btn-subtle-switch:hover {
+  color: #091830;
+}
+
+/* Pied de page Sécurité */
+.login-trust-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Filigrane décoratif subtil de feuilles en bas à droite */
+.watermark-leaf-decor {
+  position: absolute;
+  bottom: -30px;
+  right: -30px;
+  pointer-events: none;
+  opacity: 0.12;
+  transform: rotate(-25deg);
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------
+   RESPONSIVE DESIGN (TABLETTES & MOBILES)
+   --------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .login-wave-divider {
+    display: none;
+  }
+
+  .login-page-container {
+    flex-direction: column;
+  }
+
+  .login-left-pane {
+    min-height: auto;
+    padding: 32px 24px;
+  }
+
+  .left-pane-inner {
+    min-height: auto;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .left-illustration-img {
+    max-width: 280px;
+  }
+
+  .login-right-pane {
+    min-height: auto;
+    padding: 40px 24px;
+  }
 }

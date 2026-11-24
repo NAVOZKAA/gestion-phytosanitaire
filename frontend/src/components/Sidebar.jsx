@@ -19,7 +19,7 @@ function Sidebar() {
   const rawUser = localStorage.getItem('user');
   const user = rawUser ? JSON.parse(rawUser) : null;
   const isAdmin = user && user.role === 'admin';
-  const userName = user?.name || 'Mohamed Noureddine';
+  const userName = user?.name || 'Directeur Exploitation';
   const userRole = user?.role === 'admin' ? 'Administrateur' : 'Technicien';
   const initials = userName
     .split(' ')
@@ -36,16 +36,46 @@ function Sidebar() {
 
   return (
     <aside className="sidebar">
+      {/* VAGUE SVG ORGANIQUE SUR LA BORDURE DROITE AVEC LISERÉ VERT FLUO */}
+      <svg
+        className="sidebar-wave-divider"
+        viewBox="0 0 50 1000"
+        preserveAspectRatio="none"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Prolongation bleu nuit fusionnée avec le sidebar */}
+        <path
+          d="M0,0 L24,0 C42,160 48,260 26,450 C8,620 22,780 44,1000 L0,1000 Z"
+          fill="#07162c"
+        />
+        {/* Liseré vert vibrant organique (#84cc16) */}
+        <path
+          d="M24,0 C42,160 48,260 26,450 C8,620 22,780 44,1000"
+          stroke="#84cc16"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        {/* Touche d'accentuation verte en haut */}
+        <path
+          d="M24,0 C32,30 40,45 48,0 Z"
+          fill="#84cc16"
+        />
+      </svg>
+
+      {/* BRAND LOGO */}
       <div className="sidebar-brand">
         <div className="brand-logo-badge">
-          <IconLogo size={32} />
+          <IconLogo size={32} color="#84cc16" />
         </div>
         <div className="brand-text">
-          <span className="brand-title">PhytoGestion</span>
-          <span className="brand-subtitle">Cultivons en sécurité</span>
+          <span className="brand-title">Gestion</span>
+          <span className="brand-subtitle">Phytosanitaire</span>
         </div>
       </div>
 
+      {/* NAVIGATION LINKS */}
       <nav className="sidebar-nav">
         <NavLink
           to="/"
@@ -116,17 +146,19 @@ function Sidebar() {
         )}
       </nav>
 
+      {/* CARTE ÉCO-RESPONSABLE */}
       <div className="sidebar-promo-card">
         <div className="promo-tag">
-          <IconCheck size={11} color="#ffffff" />
+          <IconCheck size={11} color="#07162c" />
           <span>Éco-responsable</span>
         </div>
         <p className="promo-title">Une agriculture plus saine et durable</p>
       </div>
 
+      {/* USER FOOTER & DÉCONNEXION */}
       <div className="sidebar-footer">
         <div className="sidebar-user-brief">
-          <div className="sidebar-avatar-circle">{initials}</div>
+          <div className="sidebar-avatar-circle">{initials || 'DE'}</div>
           <div className="sidebar-user-info">
             <span className="sidebar-user-name">{userName}</span>
             <span className="sidebar-user-role">{userRole}</span>
@@ -137,6 +169,11 @@ function Sidebar() {
           <IconLogout size={15} />
           <span>Déconnexion</span>
         </button>
+      </div>
+
+      {/* Décoration feuille de fond en bas à gauche */}
+      <div className="sidebar-corner-leaf" aria-hidden="true">
+        <IconLogo size={120} color="#84cc16" />
       </div>
     </aside>
   );

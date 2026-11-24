@@ -27,8 +27,14 @@ function Dashboard() {
   const [controleError, setControleError] = useState(null);
   const [validating, setValidating] = useState(false);
 
-  const rawUser = localStorage.getItem('user');
-  const user = rawUser ? JSON.parse(rawUser) : null;
+  let user = null;
+  try {
+    const rawUser = localStorage.getItem('user');
+    user = rawUser ? JSON.parse(rawUser) : null;
+  } catch {
+    // A stale/corrupt saved session must not prevent the dashboard from loading.
+    localStorage.removeItem('user');
+  }
   const userName = user?.name || 'Mohamed Noureddine';
 
   const formatDate = (d) => {
@@ -41,6 +47,7 @@ function Dashboard() {
       .get('http://localhost:8000/api/dashboard')
       .then((res) => {
         setData(res.data);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
@@ -83,9 +90,14 @@ function Dashboard() {
         }
       );
       handleCloseControleModal();
-      fetchDashboardData(); // Rafraîchit automatiquement le dashboard (la tâche disparaît !)
+      fetchDashboardData();
     } catch (err) {
-      setControleError(err.response?.data?.message || 'Erreur lors de la validation du contrôle. Veuillez vérifier les données et réessayer.');
+      if (err.response?.status === 409) {
+        handleCloseControleModal();
+        fetchDashboardData();
+      } else {
+        setControleError(err.response?.data?.message || 'Erreur lors de la validation du contrôle. Veuillez vérifier les données et réessayer.');
+      }
     } finally {
       setValidating(false);
     }

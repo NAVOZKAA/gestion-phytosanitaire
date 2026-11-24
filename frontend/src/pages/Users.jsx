@@ -1,6 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { IconUsers, IconPlus, IconEdit, IconTrash, IconClose, IconCheck, IconShield } from '../components/Icons';
+import {
+  IconUsers,
+  IconPlus,
+  IconEdit,
+  IconTrash,
+  IconClose,
+  IconCheck,
+  IconShield,
+  IconEye,
+  IconEyeOff
+} from '../components/Icons';
 import ConfirmModal from '../components/ConfirmModal';
 import './Users.css';
 
@@ -10,20 +20,28 @@ function Users() {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
+  // Filtres & Recherche
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+
   // Modal de confirmation de suppression moderne
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
+  // Formulaire d'ajout
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     role: 'user'
   });
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
 
+  // Formulaire d'édition
   const [editingUser, setEditingUser] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(false);
 
   const fetchUsers = async () => {
     try {
@@ -71,6 +89,7 @@ function Users() {
       password: '',
       role: user.role || 'user'
     });
+    setShowEditPassword(false);
     setIsModalOpen(true);
     setError(null);
     setSuccess(null);
@@ -79,6 +98,7 @@ function Users() {
   const closeEditModal = () => {
     setEditingUser(null);
     setFormData({ name: '', email: '', password: '', role: 'user' });
+    setShowEditPassword(false);
     setIsModalOpen(false);
   };
 
@@ -87,9 +107,21 @@ function Users() {
     if (!editingUser) return;
     setError(null);
     setSuccess(null);
+
     try {
-      await axios.put(`http://localhost:8000/api/users/${editingUser.id}`, formData);
-      setSuccess('Utilisateur mis à jour avec succès.');
+      const payload = {
+        name: formData.name,
+        email: formData.email,
+        role: formData.role
+      };
+
+      // N'envoyer le mot de passe que si l'admin en a saisi un nouveau
+      if (formData.password && formData.password.trim().length > 0) {
+        payload.password = formData.password.trim();
+      }
+
+      await axios.put(`http://localhost:8000/api/users/${editingUser.id}`, payload);
+      setSuccess('Utilisateur et mot de passe mis à jour avec succès.');
       closeEditModal();
       fetchUsers();
     } catch (err) {
@@ -120,6 +152,19 @@ function Users() {
     }
   };
 
+  // Filtrage des utilisateurs
+  const filteredUsers = users.filter((u) => {
+    const matchesSearch =
+      u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRole = roleFilter === 'all' || u.role === roleFilter;
+    return matchesSearch && matchesRole;
+  });
+
+  const totalUsers = users.length;
+  const adminCount = users.filter((u) => u.role === 'admin').length;
+  const techCount = users.filter((u) => u.role === 'user').length;
+
   if (loading) {
     return (
       <div className="page-loading">
@@ -134,17 +179,51 @@ function Users() {
       <div className="users-header">
         <div>
           <h2>Gestion des Utilisateurs & Rôles</h2>
-          <p className="page-subtitle">Administration des comptes d'accès, permissions et techniciens</p>
+          <p className="page-subtitle">Administration des comptes d'accès, permissions et mots de passe</p>
         </div>
       </div>
 
       {error && <div className="alert-box error">{error}</div>}
       {success && <div className="alert-box success">{success}</div>}
 
+      {/* KPI METRICS COMPTES */}
+      <div className="users-stats-row">
+        <div className="user-stat-card">
+          <div className="stat-icon-circle green">
+            <IconUsers size={20} />
+          </div>
+          <div className="stat-info">
+            <span className="stat-number">{totalUsers}</span>
+            <span className="stat-label">Comptes enregistrés</span>
+          </div>
+        </div>
+
+        <div className="user-stat-card">
+          <div className="stat-icon-circle purple">
+            <IconShield size={20} />
+          </div>
+          <div className="stat-info">
+            <span className="stat-number">{adminCount}</span>
+            <span className="stat-label">Administrateurs</span>
+          </div>
+        </div>
+
+        <div className="user-stat-card">
+          <div className="stat-icon-circle blue">
+            <IconShield size={20} />
+          </div>
+          <div className="stat-info">
+            <span className="stat-number">{techCount}</span>
+            <span className="stat-label">Techniciens Agricoles</span>
+          </div>
+        </div>
+      </div>
+
+      {/* CRÉATION RAPIDE D'UTILISATEUR */}
       <div className="users-create-card">
         <div className="form-title">
           <IconPlus size={18} />
-          <h3>Ajouter un nouvel utilisateur</h3>
+          <h3>Ajouter un nouveau collaborateur</h3>
         </div>
         <form onSubmit={handleCreateSubmit} className="user-form-grid">
           <div className="form-group">
@@ -170,15 +249,25 @@ function Users() {
             />
           </div>
           <div className="form-group">
-            <label>Mot de passe</label>
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Minimum 6 caractères"
-              required
-            />
+            <label>Mot de passe initial</label>
+            <div className="password-input-wrapper">
+              <input
+                type={showCreatePassword ? 'text' : 'password'}
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Min. 6 caractères"
+                required
+              />
+              <button
+                type="button"
+                className="btn-eye-toggle"
+                onClick={() => setShowCreatePassword(!showCreatePassword)}
+                title={showCreatePassword ? 'Masquer' : 'Afficher'}
+              >
+                {showCreatePassword ? <IconEyeOff size={15} /> : <IconEye size={15} />}
+              </button>
+            </div>
           </div>
           <div className="form-group">
             <label>Rôle Système</label>
@@ -190,18 +279,54 @@ function Users() {
           <div className="form-actions-full">
             <button type="submit" className="btn-primary">
               <IconCheck size={16} />
-              Enregistrer l'utilisateur
+              Créer le compte
             </button>
           </div>
         </form>
       </div>
 
+      {/* BARRE DE RECHERCHE ET FILTRES */}
+      <div className="users-filter-bar">
+        <div className="search-input-box">
+          <input
+            type="text"
+            placeholder="Rechercher par nom ou adresse email..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="role-filter-group">
+          <button
+            type="button"
+            className={`filter-btn ${roleFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setRoleFilter('all')}
+          >
+            Tous ({totalUsers})
+          </button>
+          <button
+            type="button"
+            className={`filter-btn ${roleFilter === 'admin' ? 'active' : ''}`}
+            onClick={() => setRoleFilter('admin')}
+          >
+            Admins ({adminCount})
+          </button>
+          <button
+            type="button"
+            className={`filter-btn ${roleFilter === 'user' ? 'active' : ''}`}
+            onClick={() => setRoleFilter('user')}
+          >
+            Techniciens ({techCount})
+          </button>
+        </div>
+      </div>
+
+      {/* TABLEAU DES UTILISATEURS */}
       <div className="users-table-container">
         <table className="users-table">
           <thead>
             <tr>
               <th>ID</th>
-              <th>Nom</th>
+              <th>Collaborateur</th>
               <th>Email</th>
               <th>Rôle</th>
               <th>Date d'inscription</th>
@@ -209,38 +334,57 @@ function Users() {
             </tr>
           </thead>
           <tbody>
-            {users.map((u) => (
-              <tr key={u.id}>
-                <td className="id-cell">#{u.id}</td>
-                <td className="name-cell">
-                  <strong>{u.name}</strong>
-                </td>
-                <td>{u.email}</td>
-                <td>
-                  <span className={`role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}`}>
-                    <IconShield size={12} />
-                    {u.role === 'admin' ? 'Administrateur' : 'Technicien'}
-                  </span>
-                </td>
-                <td className="date-cell">
-                  {u.created_at ? new Date(u.created_at).toLocaleDateString('fr-FR') : '-'}
-                </td>
-                <td className="actions-cell">
-                  <button className="btn-table-edit" onClick={() => openEditModal(u)}>
-                    <IconEdit size={14} />
-                    Modifier
-                  </button>
-                  <button className="btn-table-delete" onClick={() => handleOpenDelete(u.id)}>
-                    <IconTrash size={14} />
-                    Supprimer
-                  </button>
+            {filteredUsers.length === 0 ? (
+              <tr>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '36px', color: '#64748b' }}>
+                  Aucun utilisateur ne correspond à votre recherche.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filteredUsers.map((u) => (
+                <tr key={u.id}>
+                  <td className="id-cell">#{u.id}</td>
+                  <td className="name-cell">
+                    <strong>{u.name}</strong>
+                  </td>
+                  <td>{u.email}</td>
+                  <td>
+                    <span className={`role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}`}>
+                      <IconShield size={12} />
+                      {u.role === 'admin' ? 'Administrateur' : 'Technicien'}
+                    </span>
+                  </td>
+                  <td className="date-cell">
+                    {u.created_at ? new Date(u.created_at).toLocaleDateString('fr-FR') : '-'}
+                  </td>
+                  <td className="actions-cell">
+                    <button
+                      type="button"
+                      className="btn-table-edit"
+                      onClick={() => openEditModal(u)}
+                      title="Modifier les coordonnées et le mot de passe"
+                    >
+                      <IconEdit size={14} />
+                      Modifier / Mot de passe
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-table-delete"
+                      onClick={() => handleOpenDelete(u.id)}
+                      title="Supprimer définitivement cet utilisateur"
+                    >
+                      <IconTrash size={14} />
+                      Supprimer
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
 
+      {/* MODAL D'ÉDITION D'UTILISATEUR & MOT DE PASSE */}
       {isModalOpen && (
         <div className="modal-overlay">
           <div className="modal-card">
@@ -276,14 +420,30 @@ function Users() {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Nouveau mot de passe (laisser vide pour ne pas modifier)</label>
-                  <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Laisser vide pour conserver l'actuel"
-                  />
+                  <div className="label-with-hint">
+                    <label>Nouveau mot de passe</label>
+                    <span className="hint-tag">Optionnel</span>
+                  </div>
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showEditPassword ? 'text' : 'password'}
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="Laisser vide pour conserver le mot de passe actuel"
+                    />
+                    <button
+                      type="button"
+                      className="btn-eye-toggle"
+                      onClick={() => setShowEditPassword(!showEditPassword)}
+                      title={showEditPassword ? 'Masquer' : 'Afficher'}
+                    >
+                      {showEditPassword ? <IconEyeOff size={15} /> : <IconEye size={15} />}
+                    </button>
+                  </div>
+                  <small className="form-hint-text">
+                    Laissez ce champ vide pour ne pas modifier le mot de passe existant de l'utilisateur.
+                  </small>
                 </div>
                 <div className="form-group">
                   <label>Rôle Système</label>
@@ -306,11 +466,12 @@ function Users() {
           </div>
         </div>
       )}
-      {/* Modal moderne de confirmation de suppression */}
+
+      {/* MODAL MODERNE DE CONFIRMATION DE SUPPRESSION */}
       <ConfirmModal
         isOpen={deleteModalOpen}
         title="Supprimer l'accès utilisateur"
-        message="Êtes-vous certain de vouloir supprimer cet utilisateur de la plateforme ? Il ne pourra plus se connecter."
+        message="Êtes-vous certain de vouloir supprimer cet utilisateur de la plateforme ? Il ne pourra plus se connecter à l'exploitation."
         confirmText="Supprimer définitivement"
         cancelText="Conserver l'utilisateur"
         type="danger"
@@ -326,4 +487,3 @@ function Users() {
 }
 
 export default Users;
-

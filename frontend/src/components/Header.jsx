@@ -21,13 +21,13 @@ function Header() {
       </div>
 
       <div className="header-right">
-        <button className="header-alert-btn" title="Alertes">
-          <IconBell size={18} />
+        <button className="header-alert-btn" title="3 nouvelles alertes">
+          <IconBell size={18} color="#0f172a" />
           <span className="header-badge-count">3</span>
         </button>
 
         <div className="header-date-dropdown">
-          <IconCalendar size={15} color="#2e8b57" />
+          <IconCalendar size={15} color="#0f172a" />
           <span>{todayStr}</span>
         </div>
       </div>

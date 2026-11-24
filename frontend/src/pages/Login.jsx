@@ -1,20 +1,32 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { IconLogo, IconShield, IconCheck } from '../components/Icons';
+import {
+  IconLogo,
+  IconShield,
+  IconLeaf,
+  IconEye,
+  IconEyeOff,
+  IconMail,
+  IconLock,
+  IconGlobe,
+  IconChevronDown,
+  IconLoginArrow,
+  IconTrendingUp,
+  IconShieldCheck
+} from '../components/Icons';
+import loginIllustration from '../assets/login-illustration.png';
 import './Login.css';
 
 function Login() {
-  const [isRegister, setIsRegister] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
     email: 'admin@agriphyto.com',
-    password: 'admin123',
-    password_confirmation: ''
+    password: 'admin123'
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+  const [selectedRole, setSelectedRole] = useState('admin');
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -24,16 +36,15 @@ function Login() {
     });
   };
 
-  const handleFillDemo = (type) => {
-    if (type === 'admin') {
+  const handleFillDemo = (role) => {
+    setSelectedRole(role);
+    if (role === 'admin') {
       setFormData({
-        ...formData,
         email: 'admin@agriphyto.com',
         password: 'admin123'
       });
     } else {
       setFormData({
-        ...formData,
         email: 'user@agriphyto.com',
         password: 'user123'
       });
@@ -44,41 +55,20 @@ function Login() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setSuccess(null);
 
     try {
-      if (isRegister) {
-        if (formData.password !== formData.password_confirmation) {
-          setError('La confirmation du mot de passe ne correspond pas.');
-          setLoading(false);
-          return;
-        }
+      const res = await axios.post('http://localhost:8000/api/login', {
+        email: formData.email,
+        password: formData.password
+      });
 
-        const res = await axios.post('http://localhost:8000/api/register', {
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-          password_confirmation: formData.password_confirmation
-        });
-
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('user', JSON.stringify(res.data.user));
-        setSuccess('Compte créé avec succès. Redirection...');
-        setTimeout(() => navigate('/'), 800);
-      } else {
-        const res = await axios.post('http://localhost:8000/api/login', {
-          email: formData.email,
-          password: formData.password
-        });
-
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('user', JSON.stringify(res.data.user));
-        navigate('/');
-      }
+      localStorage.setItem('token', res.data.token);
+      localStorage.setItem('user', JSON.stringify(res.data.user));
+      navigate('/');
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        'Erreur d\'authentification. Veuillez vérifier les informations saisies.'
+        "Identifiants incorrects. Veuillez vérifier votre adresse email et votre mot de passe."
       );
     } finally {
       setLoading(false);
@@ -86,138 +76,237 @@ function Login() {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-brand-badge">
-            <IconLogo size={28} color="#22c55e" />
-            <span className="login-brand-name">AgriPhyto Enterprise</span>
+    <div className="login-page-container">
+      {/* ========================================================
+          PANNEAU GAUCHE : HERO AGRONOMIQUE & ILLUSTRATION AVEC VAGUE SVG
+          ======================================================== */}
+      <div className="login-left-pane">
+        {/* Vague SVG organique avec liseré vert fluo */}
+        <svg
+          className="login-wave-divider"
+          viewBox="0 0 140 1000"
+          preserveAspectRatio="none"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Extension bleu nuit */}
+          <path
+            d="M0,0 L90,0 C130,220 140,290 85,480 C35,650 65,780 135,1000 L0,1000 Z"
+            fill="#091830"
+          />
+          {/* Liseré vert vibrant */}
+          <path
+            d="M90,0 C130,220 140,290 85,480 C35,650 65,780 135,1000"
+            stroke="#84cc16"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          {/* Touche vert fluo en haut à droite */}
+          <path
+            d="M90,0 C105,40 120,60 140,0 Z"
+            fill="#84cc16"
+          />
+        </svg>
+
+        <div className="left-pane-inner">
+          {/* En-tête de marque */}
+          <div className="left-brand-row">
+            <IconLogo size={34} color="#84cc16" />
+            <div className="left-brand-titles">
+              <span className="brand-bold">Gestion</span>
+              <span className="brand-green">Phytosanitaire</span>
+            </div>
           </div>
-          <h2>{isRegister ? 'Créer un compte professionnel' : 'Portail Agricole Centralisé'}</h2>
-          <p className="login-subtitle">
-            {isRegister
-              ? 'Renseignez vos coordonnées pour accéder au système de suivi'
-              : 'Authentification sécurisée — Système de Gestion Phytosanitaire'}
-          </p>
+
+          {/* Titre & Slogan */}
+          <div className="left-hero-text">
+            <h1 className="hero-headline">
+              Protégeons nos cultures,<br />
+              <span className="hero-headline-green">préservons notre avenir</span>
+            </h1>
+            <p className="hero-subline">
+              Une solution moderne pour gérer vos cultures, maladies et traitements phytosanitaires.
+            </p>
+          </div>
+
+          {/* Illustration de l'agronome & drone agricole (zoom équilibré, taille maîtrisée) */}
+          <div className="left-illustration-wrap">
+            <img
+              src={loginIllustration}
+              alt="Agronome et drone de pulvérisation agricole"
+              className="left-illustration-img"
+            />
+          </div>
+
+          {/* 3 Caractéristiques Clés en bas */}
+          <div className="left-footer-features">
+            <div className="feature-item">
+              <IconShieldCheck size={18} color="#84cc16" />
+              <span>Suivi en temps réel</span>
+            </div>
+            <div className="feature-item">
+              <IconTrendingUp size={18} color="#84cc16" />
+              <span>Gestion intelligente</span>
+            </div>
+            <div className="feature-item">
+              <IconLeaf size={18} color="#84cc16" />
+              <span>Agriculture durable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ========================================================
+          PANNEAU DROIT : FORMULAIRE DE CONNEXION ÉPURÉ (FOND BLANC)
+          ======================================================== */}
+      <div className="login-right-pane">
+        {/* Sélecteur de langue en haut à droite */}
+        <div className="login-top-actions">
+          <div className="lang-pill" title="Langue de l'interface">
+            <IconGlobe size={15} color="#1e293b" />
+            <span className="lang-code">FR</span>
+            <IconChevronDown size={14} color="#64748b" />
+          </div>
         </div>
 
-        {error && <div className="login-error-message">{error}</div>}
-        {success && <div className="login-success-message">{success}</div>}
+        {/* Conteneur de connexion épuré sans rectangles superflus */}
+        <div className="login-form-center">
+          <div className="login-card-header">
+            <div className="brand-leaf-icon">
+              <IconLogo size={52} color="#84cc16" />
+            </div>
+            <h2 className="login-main-title">Connexion</h2>
+            <p className="login-subtitle">Accédez à votre espace Gestion Phytosanitaire</p>
+          </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          {isRegister && (
-            <div className="form-group">
-              <label>Nom complet / Responsable</label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Ex: Jean Martin"
-                required
-              />
+          {error && (
+            <div className="login-error-alert" role="alert">
+              <span>{error}</span>
             </div>
           )}
 
-          <div className="form-group">
-            <label>Adresse Email Professionnelle</label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="directeur@agriphyto.com"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Mot de passe</label>
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          {isRegister && (
+          <form onSubmit={handleSubmit} className="login-form">
+            {/* Champ 1 : Adresse Email */}
             <div className="form-group">
-              <label>Confirmer le mot de passe</label>
-              <input
-                type="password"
-                name="password_confirmation"
-                value={formData.password_confirmation}
-                onChange={handleChange}
-                placeholder="••••••••"
-                required
-              />
+              <label className="form-label" htmlFor="email">
+                <IconMail size={15} color="#1e293b" />
+                <span>Adresse Email Professionnelle</span>
+              </label>
+              <div className="input-field-wrapper">
+                <span className="input-field-icon">
+                  <IconMail size={16} color="#94a3b8" />
+                </span>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="exemple@domaine.com"
+                  autoComplete="email"
+                  required
+                />
+              </div>
             </div>
-          )}
 
-          <button type="submit" className="login-submit-btn" disabled={loading}>
-            {loading
-              ? 'Traitement en cours...'
-              : isRegister
-              ? 'Finaliser l\'inscription'
-              : 'Connexion à l\'Exploitation'}
+            {/* Champ 2 : Mot de passe */}
+            <div className="form-group">
+              <label className="form-label" htmlFor="password">
+                <IconLock size={15} color="#1e293b" />
+                <span>Mot de passe</span>
+              </label>
+              <div className="input-field-wrapper">
+                <span className="input-field-icon">
+                  <IconLock size={16} color="#94a3b8" />
+                </span>
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Votre mot de passe"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="input-eye-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  title={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                >
+                  {showPassword ? (
+                    <IconEyeOff size={16} color="#94a3b8" />
+                  ) : (
+                    <IconEye size={16} color="#94a3b8" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Bouton Principal Vert Vif */}
+            <button
+              type="submit"
+              className="btn-login-submit"
+              disabled={loading}
+            >
+              {loading ? (
+                <span>Vérification...</span>
+              ) : (
+                <>
+                  <IconLoginArrow size={18} color="#091830" />
+                  <span>Se connecter</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Séparateur élégant "Ou" */}
+          <div className="login-divider-row">
+            <span className="divider-line"></span>
+            <span className="divider-text">Ou</span>
+            <span className="divider-line"></span>
+          </div>
+
+          {/* Bouton Secondaire : Accès Rapide Profils */}
+          <button
+            type="button"
+            className="btn-login-secondary"
+            onClick={() => handleFillDemo(selectedRole === 'admin' ? 'user' : 'admin')}
+            title="Basculer rapidement entre Admin et Technicien"
+          >
+            <IconShield size={16} color="#1e293b" />
+            <span>
+              {selectedRole === 'admin'
+                ? 'Accès Administrateur (Actif)'
+                : 'Accès Technicien (Actif)'}
+            </span>
           </button>
-        </form>
 
-        <div className="login-mode-switch">
-          {isRegister ? (
-            <p>
-              Vous avez déjà un compte ?{' '}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setIsRegister(false);
-                  setError(null);
-                }}
-              >
-                Se connecter
-              </button>
-            </p>
-          ) : (
-            <p>
-              Nouveau collaborateur ?{' '}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setIsRegister(true);
-                  setError(null);
-                }}
-              >
-                Créer un compte
-              </button>
-            </p>
-          )}
+          {/* Lien alternatif pour basculer en un clic */}
+          <div className="demo-toggle-hint">
+            <button
+              type="button"
+              className="btn-subtle-switch"
+              onClick={() => handleFillDemo(selectedRole === 'admin' ? 'user' : 'admin')}
+            >
+              {selectedRole === 'admin'
+                ? 'Tester en tant que Technicien de terrain'
+                : 'Tester en tant qu’Administrateur'}
+            </button>
+          </div>
+
+          {/* Pied de page Sécurité */}
+          <div className="login-trust-footer">
+            <IconShieldCheck size={16} color="#84cc16" />
+            <span>Connexion sécurisée • Données protégées</span>
+          </div>
         </div>
 
-        {!isRegister && (
-          <div className="login-credentials-panel">
-            <div className="creds-title">
-              <IconShield size={14} />
-              <span>Comptes pré-configurés de test</span>
-            </div>
-            <div className="creds-list">
-              <div className="creds-item" onClick={() => handleFillDemo('admin')}>
-                <div className="creds-role">Administrateur</div>
-                <div className="creds-detail">admin@agriphyto.com | admin123</div>
-                <button type="button" className="btn-use-creds">Utiliser</button>
-              </div>
-              <div className="creds-item" onClick={() => handleFillDemo('user')}>
-                <div className="creds-role">Technicien Agricole</div>
-                <div className="creds-detail">user@agriphyto.com | user123</div>
-                <button type="button" className="btn-use-creds">Utiliser</button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Filigrane décoratif subtil de feuilles en bas à droite */}
+        <div className="watermark-leaf-decor" aria-hidden="true">
+          <IconLogo size={180} color="#84cc16" />
+        </div>
       </div>
     </div>
   );

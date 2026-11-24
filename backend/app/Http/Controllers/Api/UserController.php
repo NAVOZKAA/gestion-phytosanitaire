@@ -50,24 +50,28 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        $data = $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'role' => 'required|in:admin,user',
-            'password' => 'nullable|string|min:6',
-        ]);
-
-        $updateData = [
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'role' => $data['role'],
         ];
 
-        if (!empty($data['password'])) {
-            $updateData['password'] = Hash::make($data['password']);
+        // Validation du mot de passe uniquement si renseigné
+        if ($request->filled('password')) {
+            $rules['password'] = 'string|min:6';
         }
 
-        $user->update($updateData);
+        $data = $request->validate($rules);
+
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        $user->role = $data['role'];
+
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->input('password'));
+        }
+
+        $user->save();
 
         return response()->json([
             'message' => 'Utilisateur mis à jour avec succès.',

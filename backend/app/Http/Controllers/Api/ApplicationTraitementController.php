@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ApplicationTraitement;
 use App\Models\Alerte;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class ApplicationTraitementController extends Controller
 {
@@ -80,6 +82,7 @@ class ApplicationTraitementController extends Controller
             'date_application' => 'sometimes|date',
             'date_suivi' => 'nullable|date',
             'observations' => 'nullable|string',
+            'dose_reelle' => 'nullable|string',
             'remarques' => 'nullable|string',
             'resultat' => 'nullable|string|max:255',
             'controle_valide' => 'sometimes|boolean',
@@ -107,40 +110,60 @@ class ApplicationTraitementController extends Controller
     // Endpoint spécial pour valider le contrôle post-traitement avec remarques & résultat
     public function validerControle(Request $request, string $id): JsonResponse
     {
-        $application = ApplicationTraitement::with(['culture', 'maladie', 'traitement'])->findOrFail($id);
-
         $validated = $request->validate([
             'resultat' => 'required|in:efficace,partiel,inefficace',
             'remarques' => 'nullable|string',
         ]);
 
-        $application->controle_valide = true;
-        $application->resultat = $validated['resultat'];
-        if (!empty($validated['remarques'])) {
-            $application->observations = ($application->observations ? $application->observations . ' | ' : '') . 'Contrôle: ' . $validated['remarques'];
-        }
-        $application->save();
+        [$application, $alerteCreee, $wasUpdated] = DB::transaction(function () use ($id, $validated) {
+            $application = ApplicationTraitement::with(['culture', 'maladie', 'traitement'])
+                ->lockForUpdate()
+                ->findOrFail($id);
 
-        // Si le traitement s'avère inefficace, le système génère automatiquement une alerte sanitaire pour relancer une intervention
-        if ($validated['resultat'] === 'inefficace' || $validated['resultat'] === 'partiel') {
-            Alerte::create([
-                'culture_id' => $application->culture_id,
-                'maladie_id' => $application->maladie_id,
-                'application_traitement_id' => $application->id,
-                'titre' => 'Échec / Efficacité partielle du traitement (' . ($application->traitement ? $application->traitement->nom : 'Traitement') . ')',
-                'message' => 'Le contrôle a révélé une persistance du pathogène. Remarque: ' . ($validated['remarques'] ?: 'Traitement inefficace, intervention corrective requise.') . '. Prévoir une alternative chimique ou biologique.',
-                'niveau_urgence' => $validated['resultat'] === 'inefficace' ? 'critique' : 'eleve',
-                'type' => 'Automatique',
-                'date_alerte' => now()->toDateString(),
-                'lue' => false,
-                'utilisateur_id' => $application->utilisateur_id ?: 1,
-            ]);
-        }
+            $dar = $application->traitement?->delai_avant_recolte ?: 7;
+            $dateControle = Carbon::parse($application->date_application)->addDays($dar);
+            if ($dateControle->isFuture()) {
+                abort(422, 'Le contrôle ne peut être validé qu’à partir du ' . $dateControle->format('d/m/Y') . '.');
+            }
+
+            $wasUpdated = (bool) $application->controle_valide;
+            $application->controle_valide = true;
+            $application->resultat = $validated['resultat'];
+            $application->controle_remarques = $validated['remarques'];
+            $application->save();
+
+            $alerteCreee = false;
+            if (in_array($validated['resultat'], ['inefficace', 'partiel'], true)) {
+                $alerte = Alerte::firstOrNew([
+                    'application_traitement_id' => $application->id,
+                    'type' => 'Automatique',
+                ]);
+                $alerte->fill([
+                    'culture_id' => $application->culture_id,
+                    'maladie_id' => $application->maladie_id,
+                    'titre' => 'Échec / Efficacité partielle du traitement (' . ($application->traitement ? $application->traitement->nom : 'Traitement') . ')',
+                    'message' => 'Le contrôle a révélé une persistance du pathogène. Remarque: ' . ($validated['remarques'] ?: 'Traitement inefficace, intervention corrective requise.') . '. Prévoir une alternative chimique ou biologique.',
+                    'niveau_urgence' => $validated['resultat'] === 'inefficace' ? 'critique' : 'eleve',
+                    'date_alerte' => now()->toDateString(),
+                    'lue' => false,
+                    'utilisateur_id' => $application->utilisateur_id ?: 1,
+                ]);
+                $alerteCreee = !$alerte->exists;
+                $alerte->save();
+            } else {
+                Alerte::where('application_traitement_id', $application->id)
+                    ->where('type', 'Automatique')
+                    ->update(['lue' => true]);
+            }
+
+            return [$application->load(['culture', 'maladie', 'traitement', 'utilisateur']), $alerteCreee, $wasUpdated];
+        });
 
         return response()->json([
-            'message' => 'Contrôle validé avec succès.',
+            'message' => $wasUpdated ? 'Résultat du contrôle mis à jour avec succès.' : 'Contrôle validé avec succès.',
             'application' => $application,
-            'alerte_creee' => ($validated['resultat'] === 'inefficace' || $validated['resultat'] === 'partiel'),
+            'alerte_creee' => $alerteCreee,
+            'controle_modifie' => $wasUpdated,
         ]);
     }
 }

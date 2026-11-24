@@ -15,9 +15,11 @@ class ApplicationTraitement extends Model
         'utilisateur_id',
         'date_application',
         'date_suivi',
+        'dose_reelle',
         'observations',
         'resultat',
         'controle_valide',
+        'controle_remarques',
     ];
 
     protected $casts = [

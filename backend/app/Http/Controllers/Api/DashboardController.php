@@ -69,7 +69,7 @@ class DashboardController extends Controller
         $applicationsAControler = ApplicationTraitement::with(['culture', 'traitement', 'maladie'])
             ->where('controle_valide', false)
             ->orderBy('date_application', 'desc')
-            ->limit(2)
+            ->limit(3)
             ->get();
 
         foreach ($applicationsAControler as $app) {
@@ -101,8 +101,9 @@ class DashboardController extends Controller
                 'time_label' => $timeLabel,
                 'time_class' => $timeClass,
                 'type' => 'spray',
-                'is_controllable' => true,
-                'link' => '/applications',
+                // A DAR control can only be signed off once its deadline is reached.
+                'is_controllable' => $diffJours <= 0,
+                'link' => '/applications?focus=' . $app->id,
             ];
         }
 
