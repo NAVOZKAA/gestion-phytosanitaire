@@ -645,11 +645,16 @@ function Dashboard() {
                   </div>
                 </div>
 
-                {controleResultat !== 'efficace' && (
-                  <div className="validation-auto-alert-note">
-                    <strong>Note automatique :</strong> En signalant une efficacité partielle ou inefficace, le système générera automatiquement une <strong>alerte sanitaire prioritaire</strong> pour planifier une nouvelle intervention corrective.
+                <div
+                  className={`validation-auto-alert-collapse ${controleResultat !== 'efficace' ? 'is-open' : ''}`}
+                  aria-hidden={controleResultat === 'efficace'}
+                >
+                  <div className="validation-auto-alert-inner">
+                    <div className="validation-auto-alert-note">
+                      <strong>Note automatique :</strong> En signalant une efficacité partielle ou inefficace, le système générera automatiquement une <strong>alerte sanitaire prioritaire</strong> pour planifier une nouvelle intervention corrective.
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
 
               <div className="validation-modal-footer">
