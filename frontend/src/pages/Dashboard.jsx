@@ -10,8 +10,15 @@ import {
   IconCalendar,
   IconAlerte,
   IconCulture,
-  IconClose
+  IconClose,
+  IconShieldCheck,
+  IconTrendingUp,
+  IconFlask,
+  IconMessageSquare,
+  IconEdit,
+  IconChevronDown
 } from '../components/Icons';
+import validationModalBg from '../assets/validation-modal-bg.jpg';
 import './Dashboard.css';
 
 function Dashboard() {
@@ -546,79 +553,116 @@ function Dashboard() {
 
       {/* MODAL POPUP : ENREGISTRER LE RÉSULTAT DU CONTRÔLE */}
       {selectedTask && (
-        <div className="modal-overlay">
-          <div className="modal-card">
-            <div className="modal-header">
-              <h3>
-                <IconCheck size={16} />
-                Validation du contrôle de traitement
-              </h3>
-              <button type="button" className="modal-close-btn" onClick={handleCloseControleModal}>
-                <IconClose size={16} />
+        <div className="modal-overlay" onMouseDown={handleCloseControleModal}>
+          <div className="validation-modal-card" onMouseDown={(e) => e.stopPropagation()}>
+            <div
+              className="validation-modal-header"
+              style={{
+                backgroundImage: `linear-gradient(90deg, #ffffff 0%, #ffffff 42%, rgba(255,255,255,0.65) 62%, rgba(255,255,255,0.05) 100%), url(${validationModalBg})`
+              }}
+            >
+              {/* Curved dark navy + lime corner shape */}
+              <div className="validation-modal-corner" aria-hidden="true">
+                <svg viewBox="0 0 130 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 0H116C116 0 124 58 84 92C44 122 0 112 0 112V0Z" fill="#84cc16" />
+                  <path d="M0 0H108C108 0 114 50 78 82C42 112 0 100 0 100V0Z" fill="#07162c" />
+                </svg>
+                <div className="validation-modal-shield-ring">
+                  <IconShieldCheck size={28} color="#84cc16" />
+                </div>
+              </div>
+
+              <div className="validation-modal-header-text">
+                <h3>Validation du contrôle de traitement</h3>
+                <p>
+                  Enregistrez vos observations sur l&apos;efficacité du traitement appliqué sur{' '}
+                  <strong>{selectedTask.description}</strong>.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="validation-modal-close"
+                onClick={handleCloseControleModal}
+                aria-label="Fermer"
+              >
+                <IconClose size={15} />
               </button>
             </div>
+
             <form onSubmit={handleSubmitControle}>
-              <div className="modal-body">
+              <div className="validation-modal-body">
                 {controleError && (
-                  <div style={{
-                    padding: '10px 14px',
-                    backgroundColor: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    borderRadius: '8px',
-                    color: '#991b1b',
-                    fontSize: '13px',
-                    marginBottom: '12px'
-                  }}>
+                  <div className="validation-error-banner">
                     {controleError}
                   </div>
                 )}
-                <p style={{ fontSize: '13px', color: '#475569', marginBottom: '8px' }}>
-                  Enregistrez vos observations sur l'efficacité du traitement appliqué sur <strong>{selectedTask.description}</strong>.
-                </p>
 
-                <div className="form-group">
-                  <label>Résultat de l'intervention</label>
-                  <select
-                    value={controleResultat}
-                    onChange={(e) => setControleResultat(e.target.value)}
-                    required
-                  >
-                    <option value="efficace">Efficace — Pathogène éradiqué, parcelle saine</option>
-                    <option value="partiel">Partiellement efficace — Amélioration mais persistance</option>
-                    <option value="inefficace">Inefficace — Aucun effet, maladie toujours active</option>
-                  </select>
+                <div className="validation-field-group">
+                  <label className="validation-label-row">
+                    <span className="validation-label-icon">
+                      <IconTrendingUp size={14} color="#3f6212" />
+                    </span>
+                    <span>Résultat de l&apos;intervention</span>
+                  </label>
+                  <div className="validation-select-wrap">
+                    <span className="validation-input-icon">
+                      <IconFlask size={17} color="#0284c7" />
+                    </span>
+                    <select
+                      value={controleResultat}
+                      onChange={(e) => setControleResultat(e.target.value)}
+                      required
+                    >
+                      <option value="efficace">Efficace — Pathogène éradiqué, parcelle saine</option>
+                      <option value="partiel">Partiellement efficace — Amélioration mais persistance</option>
+                      <option value="inefficace">Inefficace — Aucun effet, maladie toujours active</option>
+                    </select>
+                    <span className="validation-select-chevron">
+                      <IconChevronDown size={16} color="#07162c" />
+                    </span>
+                  </div>
                 </div>
 
-                <div className="form-group">
-                  <label>Remarques de l'agronome & Recommandations</label>
-                  <textarea
-                    rows="3"
-                    value={controleRemarques}
-                    onChange={(e) => setControleRemarques(e.target.value)}
-                    placeholder="Ex: Taches foliaires stoppées, ou au contraire apparition de nouvelles nécroses. Prévoir un fongicide alternatif..."
-                    required={controleResultat !== 'efficace'}
-                  ></textarea>
+                <div className="validation-field-group">
+                  <label className="validation-label-row">
+                    <span className="validation-label-icon">
+                      <IconMessageSquare size={14} color="#3f6212" />
+                    </span>
+                    <span>Remarques de l&apos;agronome &amp; Recommandations</span>
+                  </label>
+                  <div className="validation-textarea-wrap">
+                    <span className="validation-textarea-icon">
+                      <IconEdit size={16} color="#475569" />
+                    </span>
+                    <textarea
+                      rows="3"
+                      value={controleRemarques}
+                      onChange={(e) => setControleRemarques(e.target.value)}
+                      placeholder="Ex: Taches foliaires stoppées, ou au contraire apparition de nouvelles nécroses. Prévoir un fongicide alternatif..."
+                      required={controleResultat !== 'efficace'}
+                    ></textarea>
+                  </div>
                 </div>
 
                 {controleResultat !== 'efficace' && (
-                  <div style={{
-                    padding: '10px 14px',
-                    backgroundColor: '#fffbeb',
-                    border: '1px solid #fde68a',
-                    borderRadius: '8px',
-                    fontSize: '12px',
-                    color: '#92400e'
-                  }}>
+                  <div className="validation-auto-alert-note">
                     <strong>Note automatique :</strong> En signalant une efficacité partielle ou inefficace, le système générera automatiquement une <strong>alerte sanitaire prioritaire</strong> pour planifier une nouvelle intervention corrective.
                   </div>
                 )}
               </div>
-              <div className="modal-footer">
-                <button type="button" className="btn-cancel" onClick={handleCloseControleModal}>
+
+              <div className="validation-modal-footer">
+                <svg className="validation-footer-leaf" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+                  <path d="M10 75C10 35 45 10 95 15C85 55 50 75 10 75Z" fill="#84cc16" fillOpacity="0.16" />
+                  <path d="M40 78C45 48 70 30 108 35C98 65 70 80 40 78Z" fill="#22c55e" fillOpacity="0.12" />
+                </svg>
+                <button type="button" className="validation-btn-cancel" onClick={handleCloseControleModal}>
+                  <IconClose size={14} />
                   Annuler
                 </button>
-                <button type="submit" className="btn-submit" disabled={validating}>
-                  <IconCheck size={16} />
+                <button type="submit" className="validation-btn-submit" disabled={validating}>
+                  <IconCheck size={15} />
                   {validating ? 'Enregistrement...' : 'Valider & Retirer des tâches'}
                 </button>
               </div>
