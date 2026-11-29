@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { IconMaladie, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
 import ConfirmModal from '../components/ConfirmModal';
+import PageScenicHeader from '../components/PageScenicHeader';
 import './Maladies.css';
 
 function Maladies() {
@@ -107,73 +108,85 @@ function Maladies() {
   }
 
   return (
-    <div className="page-container">
-      <div className="page-header-wrap">
-        <div>
-          <h2>Maladies & Ravageurs</h2>
-          <p>Référentiel des bio-agresseurs, symptômes observés et diagnostics sanitaires</p>
-        </div>
-      </div>
+    <div className="page-scenic-container">
+      <PageScenicHeader
+        variant="orange"
+        icon={<IconMaladie size={26} color="#ea580c" />}
+        title="Observations : Maladies & Ravageurs"
+        subtitle="Référentiel des bio-agresseurs, symptômes observés et diagnostics sanitaires"
+      />
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="panel-card">
-        <div className="panel-card-header">
-          <h3>
-            <IconPlus size={16} />
-            Déclarer une nouvelle maladie ou ravageur
-          </h3>
+      <div className="panel-surface-card accent-orange">
+        <div className="card-top-header">
+          <span className="plus-badge-circle orange">
+            <IconPlus size={14} color="#ffffff" />
+          </span>
+          <h2 className="card-title">Déclarer une nouvelle maladie ou ravageur</h2>
         </div>
-        <form onSubmit={handleSubmit} className="form-grid-horizontal">
-          <div className="form-field">
-            <label>Nom de la maladie</label>
-            <input
-              type="text"
-              placeholder="Ex: Mildiou, Oïdium..."
-              value={nom}
-              onChange={(e) => setNom(e.target.value)}
-              required
-            />
+
+        <form onSubmit={handleSubmit}>
+          <div className="fields-grid-3">
+            <div className="quick-field">
+              <label className="quick-label">
+                <IconMaladie size={13} color="#d97706" />
+                <span>Nom de la maladie</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: Mildiou, Oïdium..."
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="quick-field">
+              <label className="quick-label">
+                <span>Description</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Agent pathogène, conditions..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
+            <div className="quick-field">
+              <label className="quick-label">
+                <span>Symptômes observés</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Taches foliaires, nécrose..."
+                value={symptomes}
+                onChange={(e) => setSymptomes(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="form-field">
-            <label>Description</label>
-            <input
-              type="text"
-              placeholder="Agent pathogène, conditions..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-          <div className="form-field">
-            <label>Symptômes observés</label>
-            <input
-              type="text"
-              placeholder="Taches foliaires, nécrose..."
-              value={symptomes}
-              onChange={(e) => setSymptomes(e.target.value)}
-            />
-          </div>
-          <div className="form-actions">
-            <button type="submit" className="btn-primary-action">
-              <IconCheck size={16} />
-              Enregistrer
+
+          <div className="quick-form-actions">
+            <button type="submit" className="btn-orange-submit">
+              <IconCheck size={16} color="#ffffff" />
+              <span>Enregistrer la pathologie</span>
             </button>
           </div>
         </form>
       </div>
 
-      <div className="panel-card">
-        <div className="panel-card-header">
-          <h3>
-            <IconMaladie size={16} />
-            Répertoire des pathologies et bio-agresseurs
-          </h3>
+      <div className="panel-surface-card accent-blue">
+        <div className="card-top-header">
+          <IconMaladie size={18} color="#ea580c" />
+          <h2 className="card-title">Répertoire des pathologies et bio-agresseurs</h2>
         </div>
-        <div className="data-table-container">
-          <table className="data-table">
+
+        <div className="table-responsive-wrapper">
+          <table className="custom-app-table">
             <thead>
               <tr>
-                <th>ID</th>
+                <th style={{ width: '50px' }}>ID</th>
                 <th>Nom de la pathologie</th>
                 <th>Description</th>
                 <th>Symptômes</th>
@@ -183,25 +196,32 @@ function Maladies() {
             <tbody>
               {maladies.length === 0 ? (
                 <tr>
-                  <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
                     Aucune pathologie répertoriée pour le moment.
                   </td>
                 </tr>
               ) : (
                 maladies.map((m) => (
                   <tr key={m.id}>
-                    <td>#{m.id}</td>
-                    <td><strong>{m.nom}</strong></td>
+                    <td className="row-id">#{m.id}</td>
+                    <td>
+                      <div className="parcelle-cell">
+                        <div className="parcelle-avatar" style={{ background: '#fffbeb' }}>
+                          <IconMaladie size={15} color="#d97706" />
+                        </div>
+                        <span className="parcelle-name">{m.nom}</span>
+                      </div>
+                    </td>
                     <td>{m.description || '-'}</td>
                     <td>{m.symptomes || '-'}</td>
                     <td style={{ textAlign: 'right' }}>
-                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                        <button onClick={() => handleEdit(m)} className="btn-table-edit">
-                          <IconEdit size={14} />
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                        <button onClick={() => handleEdit(m)} className="btn-pill-edit">
+                          <IconEdit size={13} />
                           Modifier
                         </button>
-                        <button type="button" onClick={() => handleOpenDelete(m.id)} className="btn-table-delete">
-                          <IconTrash size={14} />
+                        <button type="button" onClick={() => handleOpenDelete(m.id)} className="btn-pill-delete">
+                          <IconTrash size={13} />
                           Supprimer
                         </button>
                       </div>

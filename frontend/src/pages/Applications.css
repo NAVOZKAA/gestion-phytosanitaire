@@ -295,30 +295,30 @@
 }
 
 .dar-pill.in-progress {
-    background: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #bfdbfe;
+    background: #dbeafe;
+    color: #1e3a8a;
+    border: 1.5px solid #93c5fd;
 }
 
 .dar-pill.ready-btn {
-    background: #84cc16;
-    color: #07162c;
+    background: #ea580c;
+    color: #ffffff;
     border: none;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(132, 204, 22, 0.25);
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);
     transition: all 0.2s;
 }
 
 .dar-pill.ready-btn:hover {
-    background: #73be0a;
+    background: #c2410c;
     transform: translateY(-1px);
 }
 
 .dar-pill.validated {
-    background: #f0fdf4;
-    color: #16a34a;
-    border: 1px solid #bbf7d0;
+    background: #dcfce7;
+    color: #14532d;
+    border: 1.5px solid #86efac;
 }
 
 /* Résultat & remarques */

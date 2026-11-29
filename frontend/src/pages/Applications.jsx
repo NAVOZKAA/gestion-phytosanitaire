@@ -184,6 +184,7 @@ function Applications({ applications, setApplications }) {
       );
       setControlForm(null);
       fetchData();
+      window.dispatchEvent(new Event('alerts-updated'));
     } catch (err) {
       setError(err.response?.data?.message || 'Erreur lors de l’enregistrement du contrôle.');
     } finally {
@@ -321,7 +322,7 @@ function Applications({ applications, setApplications }) {
       {/* ========================================================
           CARTE 1 : CONSIGNER UNE NOUVELLE INTERVENTION (5 CHAMPS)
           ======================================================== */}
-      <div className="panel-surface-card form-panel">
+      <div className="panel-surface-card accent-green form-panel">
         <div className="card-top-header">
           <span className="plus-badge-circle">
             <IconPlus size={15} color="#07162c" />
@@ -431,9 +432,9 @@ function Applications({ applications, setApplications }) {
       {/* ========================================================
           CARTE 2 : HISTORIQUE DES APPLICATIONS ENREGISTRÉES
           ======================================================== */}
-      <div className="panel-surface-card table-panel">
+      <div className="panel-surface-card accent-blue table-panel">
         <div className="card-top-header">
-          <IconClock size={18} color="#07162c" />
+          <IconClock size={18} color="#2563eb" />
           <h2 className="card-title">Historique des applications enregistrées</h2>
         </div>
 
@@ -534,7 +535,7 @@ function Applications({ applications, setApplications }) {
                             onClick={() => openControlForm(a)}
                             title="Le délai DAR est écoulé : cliquer pour valider l'efficacité"
                           >
-                            <IconCheck size={12} color="#07162c" />
+                            <IconCheck size={12} color="#ffffff" />
                             <span>Valider le contrôle</span>
                           </button>
                         ) : (

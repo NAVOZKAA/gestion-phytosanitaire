@@ -12,6 +12,7 @@ import {
   IconEyeOff
 } from '../components/Icons';
 import ConfirmModal from '../components/ConfirmModal';
+import PageScenicHeader from '../components/PageScenicHeader';
 import './Users.css';
 
 function Users() {
@@ -175,13 +176,12 @@ function Users() {
   }
 
   return (
-    <div className="users-page">
-      <div className="users-header">
-        <div>
-          <h2>Gestion des Utilisateurs & Rôles</h2>
-          <p className="page-subtitle">Administration des comptes d'accès, permissions et mots de passe</p>
-        </div>
-      </div>
+    <div className="page-scenic-container">
+      <PageScenicHeader
+        icon={<IconUsers size={26} color="#84cc16" />}
+        title="Paramètres : Utilisateurs & Rôles"
+        subtitle="Administration des comptes d'accès, permissions et gestion des mots de passe"
+      />
 
       {error && <div className="alert-box error">{error}</div>}
       {success && <div className="alert-box success">{success}</div>}

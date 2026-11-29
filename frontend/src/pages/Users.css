@@ -117,19 +117,21 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--brand-primary);
-  color: #fff;
+  background: #84cc16;
+  color: #07162c;
   border: none;
   padding: 10px 20px;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.1s ease;
+  transition: all 0.2s ease;
 }
 
 .btn-primary:hover {
-  background: var(--brand-hover);
+  background: #73be0a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(132, 204, 22, 0.28);
 }
 
 .btn-secondary {

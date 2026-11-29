@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ValiderControleRequest;
 use App\Models\ApplicationTraitement;
-use App\Models\Alerte;
-use Carbon\Carbon;
+use App\Services\ControleTraitementService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class ApplicationTraitementController extends Controller
 {
@@ -107,63 +106,14 @@ class ApplicationTraitementController extends Controller
         return response()->json(['message' => 'Application supprimée avec succès.']);
     }
 
-    // Endpoint spécial pour valider le contrôle post-traitement avec remarques & résultat
-    public function validerControle(Request $request, string $id): JsonResponse
-    {
-        $validated = $request->validate([
-            'resultat' => 'required|in:efficace,partiel,inefficace',
-            'remarques' => 'nullable|string',
-        ]);
+    // Endpoint spécial pour valider le contrôle post-traitement (délégué à la couche Service)
+    public function validerControle(
+        ValiderControleRequest $request,
+        string $id,
+        ControleTraitementService $controleService
+    ): JsonResponse {
+        $result = $controleService->validerControle($id, $request->validated());
 
-        [$application, $alerteCreee, $wasUpdated] = DB::transaction(function () use ($id, $validated) {
-            $application = ApplicationTraitement::with(['culture', 'maladie', 'traitement'])
-                ->lockForUpdate()
-                ->findOrFail($id);
-
-            $dar = $application->traitement?->delai_avant_recolte ?: 7;
-            $dateControle = Carbon::parse($application->date_application)->addDays($dar);
-            if ($dateControle->isFuture()) {
-                abort(422, 'Le contrôle ne peut être validé qu’à partir du ' . $dateControle->format('d/m/Y') . '.');
-            }
-
-            $wasUpdated = (bool) $application->controle_valide;
-            $application->controle_valide = true;
-            $application->resultat = $validated['resultat'];
-            $application->controle_remarques = $validated['remarques'];
-            $application->save();
-
-            $alerteCreee = false;
-            if (in_array($validated['resultat'], ['inefficace', 'partiel'], true)) {
-                $alerte = Alerte::firstOrNew([
-                    'application_traitement_id' => $application->id,
-                    'type' => 'Automatique',
-                ]);
-                $alerte->fill([
-                    'culture_id' => $application->culture_id,
-                    'maladie_id' => $application->maladie_id,
-                    'titre' => 'Échec / Efficacité partielle du traitement (' . ($application->traitement ? $application->traitement->nom : 'Traitement') . ')',
-                    'message' => 'Le contrôle a révélé une persistance du pathogène. Remarque: ' . ($validated['remarques'] ?: 'Traitement inefficace, intervention corrective requise.') . '. Prévoir une alternative chimique ou biologique.',
-                    'niveau_urgence' => $validated['resultat'] === 'inefficace' ? 'critique' : 'eleve',
-                    'date_alerte' => now()->toDateString(),
-                    'lue' => false,
-                    'utilisateur_id' => $application->utilisateur_id ?: 1,
-                ]);
-                $alerteCreee = !$alerte->exists;
-                $alerte->save();
-            } else {
-                Alerte::where('application_traitement_id', $application->id)
-                    ->where('type', 'Automatique')
-                    ->update(['lue' => true]);
-            }
-
-            return [$application->load(['culture', 'maladie', 'traitement', 'utilisateur']), $alerteCreee, $wasUpdated];
-        });
-
-        return response()->json([
-            'message' => $wasUpdated ? 'Résultat du contrôle mis à jour avec succès.' : 'Contrôle validé avec succès.',
-            'application' => $application,
-            'alerte_creee' => $alerteCreee,
-            'controle_modifie' => $wasUpdated,
-        ]);
+        return response()->json($result);
     }
 }

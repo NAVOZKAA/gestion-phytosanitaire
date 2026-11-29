@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { IconHistorique } from '../components/Icons';
+import { IconHistorique, IconSprout, IconCalendar, IconClock } from '../components/Icons';
+import PageScenicHeader from '../components/PageScenicHeader';
 import './Historiques.css';
 
 function Historiques() {
@@ -41,35 +42,34 @@ function Historiques() {
   }
 
   return (
-    <div className="page-container">
-      <div className="page-header-wrap">
-        <div>
-          <h2>Registre Phytosanitaire & Historique</h2>
-          <p>Registre officiel de traçabilité des interventions, doses épandues et délais avant récolte (DAR)</p>
-        </div>
-      </div>
+    <div className="page-scenic-container">
+      <PageScenicHeader
+        variant="blue"
+        icon={<IconHistorique size={26} color="#2563eb" />}
+        title="Rapports & Registre Phytosanitaire"
+        subtitle="Registre officiel de traçabilité des interventions, doses épandues et délais avant récolte (DAR)"
+      />
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="panel-card">
-        <div className="panel-card-header">
-          <h3>
-            <IconHistorique size={16} />
-            Journal chronologique des interventions
-          </h3>
+      <div className="panel-surface-card accent-blue">
+        <div className="card-top-header">
+          <IconHistorique size={18} color="#2563eb" />
+          <h2 className="card-title">Journal chronologique des interventions</h2>
         </div>
-        <div className="data-table-container">
-          <table className="data-table">
+
+        <div className="table-responsive-wrapper">
+          <table className="custom-app-table">
             <thead>
               <tr>
-                <th>ID</th>
+                <th style={{ width: '50px' }}>ID</th>
                 <th>Date d'intervention</th>
                 <th>Culture traitée</th>
                 <th>Type de culture</th>
                 <th>Superficie</th>
                 <th>Traitement appliqué</th>
                 <th>Matière active</th>
-                <th>Dose recommandée</th>
+                <th>Dose réelle</th>
                 <th>DAR (jours)</th>
                 <th>Statut du contrôle</th>
                 <th>Observations</th>
@@ -78,7 +78,7 @@ function Historiques() {
             <tbody>
               {applications.length === 0 ? (
                 <tr>
-                  <td colSpan="11" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="11" style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
                     Aucune entrée dans le registre pour le moment.
                   </td>
                 </tr>
@@ -95,13 +95,11 @@ function Historiques() {
                   const obs = app.observations || app.remarques || '-';
 
                   let statusBadgeText = 'En attente DAR';
-                  let statusBadgeBg = '#fef3c7';
-                  let statusBadgeColor = '#b45309';
+                  let statusClass = 'amber';
 
                   if (app.controle_valide) {
                     statusBadgeText = app.resultat ? `Validé (${app.resultat})` : 'Validé';
-                    statusBadgeBg = app.resultat === 'inefficace' ? '#fee2e2' : '#dcfce7';
-                    statusBadgeColor = app.resultat === 'inefficace' ? '#991b1b' : '#15803d';
+                    statusClass = app.resultat === 'inefficace' ? 'red' : 'green';
                   } else if (dateAff !== '-') {
                     const dueDate = new Date(`${dateAff}T00:00:00`);
                     dueDate.setDate(dueDate.getDate() + trtDar);
@@ -110,49 +108,43 @@ function Historiques() {
                     const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
                     if (diffDays <= 0) {
                       statusBadgeText = 'À contrôler (DAR échu)';
-                      statusBadgeBg = '#fef3c7';
-                      statusBadgeColor = '#b45309';
+                      statusClass = 'amber';
                     } else {
                       statusBadgeText = `DAR en cours (${diffDays}j)`;
-                      statusBadgeBg = '#eff6ff';
-                      statusBadgeColor = '#1d4ed8';
+                      statusClass = 'blue';
                     }
                   }
 
                   return (
                     <tr key={app.id}>
-                      <td>#{app.id}</td>
-                      <td>{dateAff}</td>
-                      <td><strong>{cultureNom}</strong></td>
+                      <td className="row-id">#{app.id}</td>
+                      <td>
+                        <div className="cell-with-icon">
+                          <IconCalendar size={14} color="#64748b" />
+                          <span>{dateAff}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="parcelle-cell">
+                          <div className="parcelle-avatar">
+                            <IconSprout size={15} color="#16a34a" />
+                          </div>
+                          <span className="parcelle-name">{cultureNom}</span>
+                        </div>
+                      </td>
                       <td>{cultureType}</td>
                       <td>{cultureSurface !== '-' ? `${cultureSurface} ha` : '-'}</td>
                       <td><strong>{trtNom}</strong></td>
                       <td>{trtMatiere}</td>
                       <td>{trtDose}</td>
                       <td>
-                        <span style={{
-                          display: 'inline-block',
-                          background: '#eff6ff',
-                          color: '#1d4ed8',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          fontWeight: 600,
-                          fontSize: '12px'
-                        }}>
-                          {trtDar} j
+                        <span className="pill-badge blue">
+                          <IconClock size={12} color="#2563eb" />
+                          <span>{trtDar} j</span>
                         </span>
                       </td>
                       <td>
-                        <span style={{
-                          display: 'inline-block',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          background: statusBadgeBg,
-                          color: statusBadgeColor
-                        }}>
+                        <span className={`pill-badge ${statusClass}`}>
                           {statusBadgeText}
                         </span>
                       </td>

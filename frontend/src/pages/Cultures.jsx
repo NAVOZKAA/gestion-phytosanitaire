@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { IconCulture, IconPlus, IconEdit, IconTrash, IconClose, IconCheck } from '../components/Icons';
+import { IconCulture, IconPlus, IconEdit, IconTrash, IconClose, IconCheck, IconSprout, IconCalendar } from '../components/Icons';
 import ConfirmModal from '../components/ConfirmModal';
+import PageScenicHeader from '../components/PageScenicHeader';
 import './Cultures.css';
 
 function Cultures() {
@@ -113,85 +114,101 @@ function Cultures() {
   }
 
   return (
-    <div className="page-container">
-      <div className="page-header-wrap">
-        <div>
-          <h2>Gestion des Cultures</h2>
-          <p>Supervision des parcelles cultivées, types de productions et superficies</p>
-        </div>
-      </div>
+    <div className="page-scenic-container">
+      <PageScenicHeader
+        icon={<IconCulture size={26} color="#84cc16" />}
+        title="Gestion des Parcelles & Cultures"
+        subtitle="Supervision des parcelles cultivées, types de productions et superficies"
+      />
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="panel-card">
-        <div className="panel-card-header">
-          <h3>
-            <IconPlus size={16} />
-            Ajouter une nouvelle culture
-          </h3>
+      <div className="panel-surface-card">
+        <div className="card-top-header">
+          <span className="plus-badge-circle">
+            <IconPlus size={14} color="#07162c" />
+          </span>
+          <h2 className="card-title">Ajouter une nouvelle parcelle / culture</h2>
         </div>
-        <form onSubmit={handleSubmit} className="form-grid-horizontal">
-          <div className="form-field">
-            <label>Nom de la culture</label>
-            <input
-              type="text"
-              placeholder="Ex: Blé dur, Olivier..."
-              value={nom}
-              onChange={(e) => setNom(e.target.value)}
-              required
-            />
+
+        <form onSubmit={handleSubmit}>
+          <div className="fields-grid-4">
+            <div className="quick-field">
+              <label className="quick-label">
+                <IconSprout size={13} color="#84cc16" />
+                <span>Nom de la culture</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: Blé dur, Olivier..."
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="quick-field">
+              <label className="quick-label">
+                <IconCulture size={13} color="#07162c" />
+                <span>Type de culture</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: Céréale, Fruit..."
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="quick-field">
+              <label className="quick-label">
+                <span>Superficie (ha)</span>
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                placeholder="Ex: 12.5"
+                value={surface}
+                onChange={(e) => setSurface(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="quick-field">
+              <label className="quick-label">
+                <IconCalendar size={13} color="#16a34a" />
+                <span>Date de plantation</span>
+              </label>
+              <input
+                type="date"
+                value={datePlantation}
+                onChange={(e) => setDatePlantation(e.target.value)}
+                required
+              />
+            </div>
           </div>
-          <div className="form-field">
-            <label>Type de culture</label>
-            <input
-              type="text"
-              placeholder="Ex: Céréale, Fruit..."
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-field">
-            <label>Superficie (ha)</label>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="Ex: 12.5"
-              value={surface}
-              onChange={(e) => setSurface(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-field">
-            <label>Date de plantation</label>
-            <input
-              type="date"
-              value={datePlantation}
-              onChange={(e) => setDatePlantation(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-actions">
-            <button type="submit" className="btn-primary-action">
-              <IconCheck size={16} />
-              Enregistrer la culture
+
+          <div className="quick-form-actions">
+            <button type="submit" className="btn-green-submit">
+              <IconCheck size={16} color="#07162c" />
+              <span>Enregistrer la culture</span>
             </button>
           </div>
         </form>
       </div>
 
-      <div className="panel-card">
-        <div className="panel-card-header">
-          <h3>
-            <IconCulture size={16} />
-            Inventaire des parcelles enregistrées
-          </h3>
+      <div className="panel-surface-card accent-blue">
+        <div className="card-top-header">
+          <IconCulture size={18} color="#2563eb" />
+          <h2 className="card-title">Inventaire des parcelles enregistrées</h2>
         </div>
-        <div className="data-table-container">
-          <table className="data-table">
+
+        <div className="table-responsive-wrapper">
+          <table className="custom-app-table">
             <thead>
               <tr>
-                <th>ID</th>
+                <th style={{ width: '50px' }}>ID</th>
                 <th>Nom de la culture</th>
                 <th>Type</th>
                 <th>Superficie</th>
@@ -202,26 +219,42 @@ function Cultures() {
             <tbody>
               {cultures.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
                     Aucune culture enregistrée pour le moment.
                   </td>
                 </tr>
               ) : (
                 cultures.map((c) => (
                   <tr key={c.id}>
-                    <td>#{c.id}</td>
-                    <td><strong>{c.nom}</strong></td>
-                    <td>{c.type}</td>
-                    <td>{c.surface} ha</td>
-                    <td>{c.date_plantation}</td>
+                    <td className="row-id">#{c.id}</td>
+                    <td>
+                      <div className="parcelle-cell">
+                        <div className="parcelle-avatar">
+                          <IconSprout size={16} color="#16a34a" />
+                        </div>
+                        <span className="parcelle-name">{c.nom}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="pill-badge green">{c.type}</span>
+                    </td>
+                    <td>
+                      <span className="pill-badge blue">{c.surface} ha</span>
+                    </td>
+                    <td>
+                      <div className="cell-with-icon">
+                        <IconCalendar size={14} color="#64748b" />
+                        <span>{c.date_plantation}</span>
+                      </div>
+                    </td>
                     <td style={{ textAlign: 'right' }}>
-                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                        <button onClick={() => handleEdit(c)} className="btn-table-edit">
-                          <IconEdit size={14} />
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                        <button onClick={() => handleEdit(c)} className="btn-pill-edit">
+                          <IconEdit size={13} />
                           Modifier
                         </button>
-                        <button type="button" onClick={() => handleOpenDelete(c.id)} className="btn-table-delete">
-                          <IconTrash size={14} />
+                        <button type="button" onClick={() => handleOpenDelete(c.id)} className="btn-pill-delete">
+                          <IconTrash size={13} />
                           Supprimer
                         </button>
                       </div>

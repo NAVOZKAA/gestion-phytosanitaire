@@ -14,7 +14,7 @@ import {
   IconCheck
 } from './Icons';
 
-function Sidebar() {
+function Sidebar({ unreadCount = 0 }) {
   const navigate = useNavigate();
   const rawUser = localStorage.getItem('user');
   const user = rawUser ? JSON.parse(rawUser) : null;
@@ -124,7 +124,7 @@ function Sidebar() {
         >
           <span className="nav-icon"><IconAlerte size={18} /></span>
           <span className="nav-label">Alertes</span>
-          <span className="nav-badge-count">3</span>
+          {unreadCount > 0 && <span className="nav-badge-count">{unreadCount}</span>}
         </NavLink>
 
         <NavLink
