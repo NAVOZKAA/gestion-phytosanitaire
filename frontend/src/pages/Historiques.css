@@ -163,3 +163,69 @@
     font-style: italic;
 }
 
+/* Barre d'outils & boutons d'exportation PDF / Excel */
+.historiques-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.historiques-toolbar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.historiques-export-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-export-excel,
+.btn-export-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn-export-excel {
+    background: #ffffff;
+    color: #07162c;
+    border: 1.5px solid #cbd5e1;
+}
+
+.btn-export-excel:hover:not(:disabled) {
+    background: #ecfccb;
+    border-color: #84cc16;
+    color: #3f6212;
+}
+
+.btn-export-pdf {
+    background: #84cc16;
+    color: #07162c;
+    border: 1.5px solid #84cc16;
+    box-shadow: 0 4px 12px rgba(132, 204, 22, 0.28);
+}
+
+.btn-export-pdf:hover:not(:disabled) {
+    background: #a3e635;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(132, 204, 22, 0.36);
+}
+
+.btn-export-excel:disabled,
+.btn-export-pdf:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+

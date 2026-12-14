@@ -56,11 +56,7 @@ function Sidebar({ unreadCount = 0 }) {
           stroke="#84cc16"
           strokeWidth="3.5"
           strokeLinecap="round"
-        />
-        {/* Touche d'accentuation verte en haut */}
-        <path
-          d="M24,0 C32,30 40,45 48,0 Z"
-          fill="#84cc16"
+          vectorEffect="non-scaling-stroke"
         />
       </svg>
 

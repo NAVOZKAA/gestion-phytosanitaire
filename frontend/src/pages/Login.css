@@ -7,6 +7,7 @@
    ========================================================= */
 
 .login-page-container {
+  height: 100vh;
   min-height: 100vh;
   width: 100%;
   display: flex;
@@ -14,14 +15,14 @@
   font-family: inherit;
   color: #0f172a;
   position: relative;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* ---------------------------------------------------------
    PANNEAU GAUCHE : BLEU NUIT, VAGUE SVG, ILLUSTRATION DRONE
    --------------------------------------------------------- */
 .login-left-pane {
-  flex: 1.15;
+  flex: 1;
   background-color: #091830;
   position: relative;
   min-height: 100vh;
@@ -34,8 +35,8 @@
 .login-wave-divider {
   position: absolute;
   top: 0;
-  right: -138px;
-  width: 140px;
+  right: -149px;
+  width: 150px;
   height: 100%;
   pointer-events: none;
   z-index: 3;
@@ -49,8 +50,7 @@
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  min-height: 100vh;
-  padding: 44px 56px;
+  padding: clamp(18px, 2.6vh, 32px) clamp(26px, 3vw, 48px);
   max-width: 580px;
   box-sizing: border-box;
 }
@@ -85,16 +85,16 @@
 
 /* Titre principal & Slogan */
 .left-hero-text {
-  margin-top: 18px;
-  margin-bottom: 8px;
+  margin-top: 6px;
+  margin-bottom: 4px;
 }
 
 .hero-headline {
-  font-size: 2.1rem;
+  font-size: clamp(1.5rem, 2.1vw, 1.95rem);
   font-weight: 800;
   color: #ffffff;
-  line-height: 1.25;
-  margin: 0 0 14px 0;
+  line-height: 1.2;
+  margin: 0 0 8px 0;
   letter-spacing: -0.5px;
 }
 
@@ -103,9 +103,9 @@
 }
 
 .hero-subline {
-  font-size: 14.5px;
+  font-size: clamp(13px, 1.05vw, 14.5px);
   color: #94a3b8;
-  line-height: 1.6;
+  line-height: 1.5;
   max-width: 440px;
   margin: 0;
 }
@@ -115,14 +115,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 12px 0 20px 0;
+  margin: 4px 0;
   width: 100%;
+  flex: 1;
+  min-height: 0;
 }
 
 .left-illustration-img {
-  max-width: 390px;
   width: 100%;
-  height: auto;
+  max-width: 500px;
+  height: 100%;
+  max-height: clamp(270px, 50vh, 460px);
   object-fit: contain;
   filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.4));
   transition: transform 0.3s ease;
@@ -137,8 +140,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-top: 20px;
+  gap: 12px;
+  padding-top: clamp(10px, 1.6vh, 18px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -156,14 +159,14 @@
    PANNEAU DROIT : FORMULAIRE ÉPURÉ, FOND BLANC, SANS RECTANGLES
    --------------------------------------------------------- */
 .login-right-pane {
-  flex: 1;
+  flex: 1.08;
   background-color: #ffffff;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  padding: 40px 60px;
+  padding: clamp(18px, 3vh, 36px) clamp(28px, 4vw, 56px) clamp(18px, 3vh, 36px) clamp(64px, 6vw, 96px);
   box-sizing: border-box;
   overflow: hidden;
   z-index: 1;
@@ -213,20 +216,20 @@
 
 .login-card-header {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: clamp(12px, 2vh, 22px);
 }
 
 .brand-leaf-icon {
   display: flex;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .login-main-title {
-  font-size: 32px;
+  font-size: clamp(24px, 2.2vw, 30px);
   font-weight: 800;
   color: #091830;
-  margin: 0 0 6px 0;
+  margin: 0 0 4px 0;
   letter-spacing: -0.5px;
 }
 
@@ -261,7 +264,7 @@
 }
 
 .form-group {
-  margin-bottom: 18px;
+  margin-bottom: clamp(10px, 1.5vh, 16px);
 }
 
 .form-label {
@@ -292,7 +295,7 @@
 
 .input-field-wrapper input {
   width: 100%;
-  height: 48px;
+  height: clamp(40px, 5.6vh, 46px);
   border: 1.5px solid #e2e8f0;
   border-radius: 12px;
   padding: 0 16px 0 44px;
@@ -334,7 +337,7 @@
 /* Bouton Principal Vert Vif */
 .btn-login-submit {
   width: 100%;
-  height: 48px;
+  height: clamp(40px, 5.6vh, 46px);
   border-radius: 12px;
   background: #84cc16;
   color: #091830;
@@ -365,7 +368,7 @@
 .login-divider-row {
   display: flex;
   align-items: center;
-  margin: 18px 0;
+  margin: clamp(10px, 1.5vh, 16px) 0;
 }
 
 .divider-line {
@@ -384,7 +387,7 @@
 /* Bouton Secondaire : Accès Rapide */
 .btn-login-secondary {
   width: 100%;
-  height: 46px;
+  height: clamp(38px, 5.2vh, 44px);
   border-radius: 12px;
   border: 1.5px solid #e2e8f0;
   background: #ffffff;
@@ -431,7 +434,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 26px;
+  margin-top: clamp(12px, 1.8vh, 22px);
   font-size: 12.5px;
   color: #64748b;
   font-weight: 500;
@@ -457,7 +460,9 @@
   }
 
   .login-page-container {
+    height: auto;
     flex-direction: column;
+    overflow-y: auto;
   }
 
   .login-left-pane {

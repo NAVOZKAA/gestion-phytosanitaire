@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { IconHistorique, IconSprout, IconCalendar, IconClock } from '../components/Icons';
+import { IconHistorique, IconSprout, IconCalendar, IconClock, IconDownload, IconFileText } from '../components/Icons';
 import PageScenicHeader from '../components/PageScenicHeader';
+import { exportHistoriquesExcel, exportHistoriquesPdf } from '../utils/reportExport';
 import './Historiques.css';
 
 function Historiques() {
@@ -53,9 +54,33 @@ function Historiques() {
       {error && <div className="error-message">{error}</div>}
 
       <div className="panel-surface-card accent-blue">
-        <div className="card-top-header">
-          <IconHistorique size={18} color="#2563eb" />
-          <h2 className="card-title">Journal chronologique des interventions</h2>
+        <div className="card-top-header historiques-toolbar">
+          <div className="historiques-toolbar-title">
+            <IconHistorique size={18} color="#2563eb" />
+            <h2 className="card-title">Journal chronologique des interventions</h2>
+          </div>
+          <div className="historiques-export-actions">
+            <button
+              type="button"
+              className="btn-export-excel"
+              onClick={() => exportHistoriquesExcel(applications)}
+              disabled={applications.length === 0}
+              title="Télécharger le registre au format Excel (.csv)"
+            >
+              <IconDownload size={15} />
+              <span>Exporter Excel</span>
+            </button>
+            <button
+              type="button"
+              className="btn-export-pdf"
+              onClick={() => exportHistoriquesPdf(applications)}
+              disabled={applications.length === 0}
+              title="Générer le rapport PDF officiel"
+            >
+              <IconFileText size={15} />
+              <span>Exporter PDF</span>
+            </button>
+          </div>
         </div>
 
         <div className="table-responsive-wrapper">

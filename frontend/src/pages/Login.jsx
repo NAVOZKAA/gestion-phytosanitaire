@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
   IconLogo,
-  IconShield,
   IconLeaf,
   IconEye,
   IconEyeOff,
@@ -13,20 +12,23 @@ import {
   IconChevronDown,
   IconLoginArrow,
   IconTrendingUp,
-  IconShieldCheck
+  IconShieldCheck,
+  IconUsers
 } from '../components/Icons';
 import loginIllustration from '../assets/login-illustration.png';
 import './Login.css';
 
 function Login() {
+  const [isRegister, setIsRegister] = useState(false);
   const [formData, setFormData] = useState({
-    email: 'admin@agriphyto.com',
-    password: 'admin123'
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: ''
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedRole, setSelectedRole] = useState('admin');
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -36,19 +38,10 @@ function Login() {
     });
   };
 
-  const handleFillDemo = (role) => {
-    setSelectedRole(role);
-    if (role === 'admin') {
-      setFormData({
-        email: 'admin@agriphyto.com',
-        password: 'admin123'
-      });
-    } else {
-      setFormData({
-        email: 'user@agriphyto.com',
-        password: 'user123'
-      });
-    }
+  const handleSwitchMode = () => {
+    setIsRegister((prev) => !prev);
+    setError(null);
+    setShowPassword(false);
   };
 
   const handleSubmit = async (e) => {
@@ -56,20 +49,52 @@ function Login() {
     setLoading(true);
     setError(null);
 
+    if (isRegister && formData.password !== formData.password_confirmation) {
+      setError('Les mots de passe ne correspondent pas.');
+      setLoading(false);
+      return;
+    }
+
     try {
-      const res = await axios.post('http://localhost:8000/api/login', {
-        email: formData.email,
-        password: formData.password
-      });
+      const endpoint = isRegister
+        ? 'http://localhost:8000/api/register'
+        : 'http://localhost:8000/api/login';
+
+      const payload = isRegister
+        ? {
+            name: formData.name,
+            email: formData.email,
+            password: formData.password,
+            password_confirmation: formData.password_confirmation
+          }
+        : {
+            email: formData.email,
+            password: formData.password
+          };
+
+      const res = await axios.post(endpoint, payload);
 
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('user', JSON.stringify(res.data.user));
       navigate('/');
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Identifiants incorrects. Veuillez vérifier votre adresse email et votre mot de passe."
-      );
+      const status = err.response?.status;
+      const apiMsg = err.response?.data?.message;
+      const fieldErrors = err.response?.data?.errors;
+      const firstFieldError = fieldErrors ? Object.values(fieldErrors)[0]?.[0] : null;
+      const isTechnicalLeak = typeof apiMsg === 'string' && /SQLSTATE|Connection:|SELECT\s+/i.test(apiMsg);
+
+      if (!err.response || status >= 500 || isTechnicalLeak) {
+        setError('Le service est temporairement indisponible. Veuillez réessayer dans un instant.');
+      } else {
+        setError(
+          firstFieldError ||
+          apiMsg ||
+          (isRegister
+            ? "Impossible de créer le compte. Vérifiez les informations saisies."
+            : "Identifiants incorrects. Veuillez vérifier votre adresse email et votre mot de passe.")
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -84,27 +109,24 @@ function Login() {
         {/* Vague SVG organique avec liseré vert fluo */}
         <svg
           className="login-wave-divider"
-          viewBox="0 0 140 1000"
+          viewBox="0 0 150 1000"
           preserveAspectRatio="none"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
         >
           {/* Extension bleu nuit */}
           <path
-            d="M0,0 L90,0 C130,220 140,290 85,480 C35,650 65,780 135,1000 L0,1000 Z"
+            d="M0,0 L45,0 C115,200 135,320 70,500 C15,670 55,820 130,1000 L0,1000 Z"
             fill="#091830"
           />
           {/* Liseré vert vibrant */}
           <path
-            d="M90,0 C130,220 140,290 85,480 C35,650 65,780 135,1000"
+            d="M45,0 C115,200 135,320 70,500 C15,670 55,820 130,1000"
             stroke="#84cc16"
-            strokeWidth="7"
+            strokeWidth="6"
             strokeLinecap="round"
-          />
-          {/* Touche vert fluo en haut à droite */}
-          <path
-            d="M90,0 C105,40 120,60 140,0 Z"
-            fill="#84cc16"
+            vectorEffect="non-scaling-stroke"
           />
         </svg>
 
@@ -175,8 +197,12 @@ function Login() {
             <div className="brand-leaf-icon">
               <IconLogo size={52} color="#84cc16" />
             </div>
-            <h2 className="login-main-title">Connexion</h2>
-            <p className="login-subtitle">Accédez à votre espace Gestion Phytosanitaire</p>
+            <h2 className="login-main-title">{isRegister ? 'Inscription' : 'Connexion'}</h2>
+            <p className="login-subtitle">
+              {isRegister
+                ? 'Créez un compte Administrateur pour gérer votre exploitation'
+                : 'Accédez à votre espace Gestion Phytosanitaire'}
+            </p>
           </div>
 
           {error && (
@@ -186,6 +212,30 @@ function Login() {
           )}
 
           <form onSubmit={handleSubmit} className="login-form">
+            {isRegister && (
+              <div className="form-group">
+                <label className="form-label" htmlFor="name">
+                  <IconUsers size={15} color="#1e293b" />
+                  <span>Nom complet</span>
+                </label>
+                <div className="input-field-wrapper">
+                  <span className="input-field-icon">
+                    <IconUsers size={16} color="#94a3b8" />
+                  </span>
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Votre nom complet"
+                    autoComplete="name"
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Champ 1 : Adresse Email */}
             <div className="form-group">
               <label className="form-label" htmlFor="email">
@@ -225,8 +275,9 @@ function Login() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder="Votre mot de passe"
-                  autoComplete="current-password"
+                  placeholder={isRegister ? 'Minimum 6 caractères' : 'Votre mot de passe'}
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  minLength={isRegister ? 6 : undefined}
                   required
                 />
                 <button
@@ -244,6 +295,31 @@ function Login() {
               </div>
             </div>
 
+            {isRegister && (
+              <div className="form-group">
+                <label className="form-label" htmlFor="password_confirmation">
+                  <IconLock size={15} color="#1e293b" />
+                  <span>Confirmer le mot de passe</span>
+                </label>
+                <div className="input-field-wrapper">
+                  <span className="input-field-icon">
+                    <IconLock size={16} color="#94a3b8" />
+                  </span>
+                  <input
+                    id="password_confirmation"
+                    type={showPassword ? 'text' : 'password'}
+                    name="password_confirmation"
+                    value={formData.password_confirmation}
+                    onChange={handleChange}
+                    placeholder="Répétez votre mot de passe"
+                    autoComplete="new-password"
+                    minLength={6}
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Bouton Principal Vert Vif */}
             <button
               type="submit"
@@ -251,11 +327,11 @@ function Login() {
               disabled={loading}
             >
               {loading ? (
-                <span>Vérification...</span>
+                <span>{isRegister ? 'Création...' : 'Vérification...'}</span>
               ) : (
                 <>
                   <IconLoginArrow size={18} color="#091830" />
-                  <span>Se connecter</span>
+                  <span>{isRegister ? 'Créer mon compte' : 'Se connecter'}</span>
                 </>
               )}
             </button>
@@ -268,33 +344,19 @@ function Login() {
             <span className="divider-line"></span>
           </div>
 
-          {/* Bouton Secondaire : Accès Rapide Profils */}
+          {/* Bouton Secondaire : Bascule Connexion / Inscription */}
           <button
             type="button"
             className="btn-login-secondary"
-            onClick={() => handleFillDemo(selectedRole === 'admin' ? 'user' : 'admin')}
-            title="Basculer rapidement entre Admin et Technicien"
+            onClick={handleSwitchMode}
           >
-            <IconShield size={16} color="#1e293b" />
+            <IconUsers size={16} color="#1e293b" />
             <span>
-              {selectedRole === 'admin'
-                ? 'Accès Administrateur (Actif)'
-                : 'Accès Technicien (Actif)'}
+              {isRegister
+                ? 'Déjà un compte ? Se connecter'
+                : 'Créer un compte Administrateur'}
             </span>
           </button>
-
-          {/* Lien alternatif pour basculer en un clic */}
-          <div className="demo-toggle-hint">
-            <button
-              type="button"
-              className="btn-subtle-switch"
-              onClick={() => handleFillDemo(selectedRole === 'admin' ? 'user' : 'admin')}
-            >
-              {selectedRole === 'admin'
-                ? 'Tester en tant que Technicien de terrain'
-                : 'Tester en tant qu’Administrateur'}
-            </button>
-          </div>
 
           {/* Pied de page Sécurité */}
           <div className="login-trust-footer">
